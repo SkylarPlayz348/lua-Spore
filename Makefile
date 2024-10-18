@@ -1,8 +1,12 @@
 
 ifeq ($(wildcard bed),bed)
 LUA     := $(CURDIR)/bed/bin/lua
+LUACHECK:= $(CURDIR)/bed/bin/luacheck
+LUAROCKS:= $(CURDIR)/bed/bin/luarocks
 else
 LUA     := lua
+LUACHECK:= luacheck
+LUAROCKS:= luarocks
 endif
 VERSION := $(shell LUA_PATH=";;src/?.lua" $(LUA) -e "m = require [[Spore]]; print(m._VERSION)")
 TARBALL := lua-spore-$(VERSION).tar.gz
@@ -113,7 +117,7 @@ rockspec: $(TARBALL)
 	perl -e '$(rockspec_pl)' rockspec.in > rockspec/lua-spore-$(VERSION)-$(REV).rockspec
 
 rock:
-	luarocks pack rockspec/lua-spore-$(VERSION)-$(REV).rockspec
+	$(LUAROCKS) pack rockspec/lua-spore-$(VERSION)-$(REV).rockspec
 
 bed:
 	hererocks bed $(BED_OPTS) --no-readline --luarocks latest --verbose
@@ -125,6 +129,7 @@ bed:
 	bed/bin/luarocks install lualogging
 	bed/bin/luarocks install luaossl
 	bed/bin/luarocks install lyaml 6.1.1
+	bed/bin/luarocks install luacheck
 	bed/bin/luarocks install luacov
 	hererocks bed --show
 	bed/bin/luarocks list
@@ -140,12 +145,12 @@ test_eg:
 		prove --exec=$(LUA) eg/*.lua
 
 luacheck:
-	luacheck --std=max --codes src --ignore 211/_ENV 212 213 512
-	luacheck --std=min --codes src/discovery2spore
-	luacheck --std=min --codes src/swagger2spore
-	luacheck --std=min --codes src/wadl2spore
-	luacheck --std=min --codes eg
-	luacheck --std=min --config .test.luacheckrc test
+	$(LUACHECK) --std=max --codes src --ignore 211/_ENV 212 213 512
+	$(LUACHECK) --std=min --codes src/discovery2spore
+	$(LUACHECK) --std=min --codes src/swagger2spore
+	$(LUACHECK) --std=min --codes src/wadl2spore
+	$(LUACHECK) --std=min --codes eg
+	$(LUACHECK) --std=min --config .test.luacheckrc test
 
 coverage:
 	rm -f luacov.*
