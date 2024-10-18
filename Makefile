@@ -23,7 +23,7 @@ BINDIR  := $(DPREFIX)/bin
 LIBDIR  := $(DPREFIX)/share/lua/$(LUAVER)
 INSTALL := install
 
-BED_OPTS:= --lua latest
+BED_OPTS:= --lua 5.3
 
 all:
 	@echo "Nothing to build here, you can just make install"
