@@ -3,10 +3,14 @@ ifeq ($(wildcard bed),bed)
 LUA     := $(CURDIR)/bed/bin/lua
 LUACHECK:= $(CURDIR)/bed/bin/luacheck
 LUAROCKS:= $(CURDIR)/bed/bin/luarocks
+LUACOV  := $(CURDIR)/bed/bin/luacov
+LUACOV_C:= $(CURDIR)/bed/bin/luacov-console
 else
 LUA     := lua
 LUACHECK:= luacheck
 LUAROCKS:= luarocks
+LUACOV  := luacov
+LUACOV_C:= luacov-console
 endif
 VERSION := $(shell LUA_PATH=";;src/?.lua" $(LUA) -e "m = require [[Spore]]; print(m._VERSION)")
 TARBALL := lua-spore-$(VERSION).tar.gz
@@ -131,6 +135,8 @@ bed:
 	bed/bin/luarocks install lyaml 6.1.1
 	bed/bin/luarocks install luacheck
 	bed/bin/luarocks install luacov
+	bed/bin/luarocks install luacov-console
+	bed/bin/luarocks install luacov-reporter-lcov
 	hererocks bed --show
 	bed/bin/luarocks list
 
@@ -156,10 +162,16 @@ coverage:
 	rm -f luacov.*
 	-LUA_PATH="$(CURDIR)/src/?.lua;;" \
 		prove --exec="$(LUA) -lluacov" test/*.lua
-	luacov-console $(CURDIR)/src
-	luacov-console -s $(CURDIR)/src
-	luacov-console test
-	luacov-console -s test
+	$(LUACOV_C) $(CURDIR)/src
+	$(LUACOV_C) -s $(CURDIR)/src
+	$(LUACOV_C) test
+	$(LUACOV_C) -s test
+	$(LUACOV)
+
+
+lcov:
+	$(LUACOV) -r lcov
+	genhtml luacov.report.out -o public/
 
 README.html: README.md
 	Markdown.pl README.md > README.html
