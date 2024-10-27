@@ -77,11 +77,11 @@ equals( res.request.url, 'http://services.org:9999/restapi/doit?action=action1&u
 
 client = Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/get_info",
-    methods : {
-        get_info : {
-            path : "",
-            method : "GET",
+    "base_url": "http://services.org/restapi/get_info",
+    "methods": {
+        "get_info": {
+            "path": "",
+            "method": "GET"
         }
     }
 }
@@ -95,23 +95,23 @@ equals( res.request.url, 'http://services.org/restapi/get_info' )
 
 client = Spore.new_from_string([[
 {
-    "base_url" : "http://services.org:9999/restapi/",
-    "methods" : {
-        "action" : {
-            "path" : "/doit/:prm1",
-            "method" : "POST",
-            "required_params" : [
+    "base_url": "http://services.org:9999/restapi/",
+    "methods": {
+        "action": {
+            "path": "/doit/:prm1",
+            "method": "POST",
+            "required_params": [
                 "prm1",
                 "prm2"
             ],
-            "optional_params" : [
+            "optional_params": [
                 "prm3",
                 "prm4"
             ],
-            "payload" : [
+            "payload": [
                 "prm2",
                 "prm3"
-            ],
+            ]
         }
     }
 }
@@ -138,23 +138,23 @@ equals( spore.payload.prm3, nil )
 
 client = Spore.new_from_string([[
 {
-    "base_url" : "http://services.org:9999/restapi/",
-    "methods" : {
-        "action" : {
-            "path" : "/doit/:prm1",
-            "method" : "POST",
-            "required_params" : [
+    "base_url": "http://services.org:9999/restapi/",
+    "methods": {
+        "action": {
+            "path": "/doit/:prm1",
+            "method": "POST",
+            "required_params": [
                 "prm1",
                 "prm2"
             ],
-            "optional_params" : [
+            "optional_params": [
                 "prm3",
                 "prm4"
             ],
-            "form-data" : {
+            "form-data": {
                 "form2": "g(:prm2)",
                 "form3": "h(:prm3)"
-            },
+            }
         }
     }
 }

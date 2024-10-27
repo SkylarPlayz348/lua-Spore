@@ -20,10 +20,10 @@ error_matches( [[Spore.new_from_string('{ }', '{ }')]],
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show"
         }
     }
 }
@@ -32,10 +32,10 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            method : "GET",
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "method": "GET"
         }
     }
 }
@@ -44,12 +44,12 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
-            expected_status : true,
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET",
+            "expected_status": true
         }
     }
 }
@@ -58,12 +58,12 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
-            required_params : true,
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET",
+            "required_params": true
         }
     }
 }
@@ -72,12 +72,12 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
-            optional_params : true,
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET",
+            "optional_params": true
         }
     }
 }
@@ -86,12 +86,12 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
-            "form-data" : true,
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET",
+            "form-data": true
         }
     }
 }
@@ -100,12 +100,12 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
-            headers : true,
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET",
+            "headers": true
         }
     }
 }
@@ -114,10 +114,10 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
@@ -126,11 +126,11 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "base_url": "",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
@@ -139,10 +139,10 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
@@ -151,10 +151,10 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
@@ -163,21 +163,21 @@ error_matches( [=[Spore.new_from_string([[
 
 error_matches( [=[Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
 ]], [[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
@@ -186,11 +186,11 @@ error_matches( [=[Spore.new_from_string([[
 
 local client = Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
@@ -206,11 +206,11 @@ Spore.methname_modifier = function (name)
 end
 client = Spore.new_from_string([[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }
@@ -228,11 +228,11 @@ require 'Spore.Protocols'.request = function (req)
         status = 200,
         body = [[
 {
-    base_url : "http://services.org/restapi/",
-    methods : {
-        get_info : {
-            path : "/show",
-            method : "GET",
+    "base_url": "http://services.org/restapi/",
+    "methods": {
+        "get_info": {
+            "path": "/show",
+            "method": "GET"
         }
     }
 }

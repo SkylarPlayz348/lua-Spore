@@ -27,8 +27,8 @@ local resp = {
     headers = {},
     body = [[
 {
-    "username" : "john",
-    "password" : "s3kr3t"
+    "username": "john",
+    "password": "s3kr3t"
 }
 ]]
 }
@@ -44,7 +44,7 @@ equals( data.password, 's3kr3t', "password is s3kr3t" )
 
 resp.body = [[
 {
-    "username" : "john",
+    "username": "john",
     INVALID
 }
 ]]
