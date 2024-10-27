@@ -22,9 +22,9 @@ function m:call (req)
     if res then
         return res
     else
-        return  function (_res)
-                    cache[key] = _res
-                    return _res
+        return  function (res_)
+                    cache[key] = res_
+                    return res_
                 end
     end
 end
