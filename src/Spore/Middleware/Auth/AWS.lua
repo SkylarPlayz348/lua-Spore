@@ -6,15 +6,16 @@
     See http://docs.amazonwebservices.com/AmazonS3/latest/dev/index.html?RESTAuthentication.html
 ]]
 
-local pairs = pairs
-local tostring = tostring
-local table = require 'table'
-local os = require 'os'
-local mime = require 'mime'
+local base64 = require'mime'.b64
 local openssl_digest = require'openssl.digest'
 local openssl_hmac = require'openssl.hmac'
+local pairs = pairs
+local tostring = tostring
+local tconcat = table.concat
+local tsort = table.sort
+local date = os.date
 local request = require 'Spore.Protocols'.request
-require 'Spore'.early_validate = false
+require'Spore'.early_validate = false
 
 local _ENV = nil
 local m = {}
@@ -44,13 +45,13 @@ function m:call (req)
         if #headers_amz == 0 then
             return ''
         else
-            table.sort(headers_amz)
+            tsort(headers_amz)
             local lines = {}
             for i = 1, #headers_amz do
                 local k = headers_amz[i]
                 lines[#lines+1] = k .. ':' .. req.headers[k]
             end
-            return table.concat(lines, "\n") .. "\n"
+            return tconcat(lines, "\n") .. "\n"
         end
     end -- get_canonical_headers
 
@@ -88,7 +89,7 @@ function m:call (req)
         req:finalize()
 
         if spore.headers and spore.headers['Date'] == 'AWS' then
-            req.headers['date'] = os.date("!%a, %d %b %Y %H:%M:%S GMT")
+            req.headers['date'] = date("!%a, %d %b %Y %H:%M:%S GMT")
         end
 
         local payload = spore.payload
@@ -102,7 +103,7 @@ function m:call (req)
 
         req.headers['authorization'] = 'AWS '
           .. self.aws_access_key .. ':'
-          .. mime.b64(hmac('sha1', get_string_to_sign(), self.aws_secret_key))
+          .. base64(hmac('sha1', get_string_to_sign(), self.aws_secret_key))
 
         return request(req)
     end

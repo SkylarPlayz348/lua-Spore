@@ -7,10 +7,10 @@ local assert = assert
 local require = require
 local select = select
 local type = type
-local coroutine = require 'coroutine'
-local Request = require 'Spore.Request'
-local Protocols = require 'Spore.Protocols'
-
+local resume = coroutine.resume
+local yield = coroutine.yield
+local Request = require'Spore.Request'
+local request = require'Spore.Protocols'.request
 
 local _ENV = nil
 local m = {}
@@ -24,8 +24,8 @@ local function _enable_if (self, cond, mw, args)
     local f = function (req)
         local res = _m.call(args, req)
         if type(res) == 'thread' then
-            coroutine.yield()
-            res = select(2, coroutine.resume(res))
+            yield()
+            res = select(2, resume(res))
         end
         return res
     end
@@ -33,7 +33,7 @@ local function _enable_if (self, cond, mw, args)
 end
 
 function m:enable_if (cond, mw, args)
-    local checktype = require 'Spore'.checktype
+    local checktype = require'Spore'.checktype
     checktype('enable_if', 2, cond, 'function')
     checktype('enable_if', 3, mw, 'string')
     args = args or {}
@@ -42,7 +42,7 @@ function m:enable_if (cond, mw, args)
 end
 
 function m:enable (mw, args)
-    local checktype = require 'Spore'.checktype
+    local checktype = require'Spore'.checktype
     checktype('enable', 2, mw, 'string')
     args = args or {}
     checktype('enable', 3, args, 'table')
@@ -76,7 +76,7 @@ function m:http_request (env)
 
     if response == nil then
         req:finalize()
-        response = Protocols.request(req)
+        response = request(req)
     end
 
     for i = #callbacks, 1, -1 do

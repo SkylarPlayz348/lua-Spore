@@ -2,14 +2,15 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local url = require'socket.url'
 local pairs = pairs
 local setmetatable = setmetatable
 local tostring = tostring
 local require = require
-local string = string
-local tconcat = require 'table'.concat
-local url = require 'socket.url'
-
+local byte = string.byte
+local format = string.format
+local gsub = string.gsub
+local tconcat = table.concat
 
 local _ENV = nil
 local m = {}
@@ -31,8 +32,8 @@ end
 local function escape (s)
     -- see RFC 3986 & RFC 5849
     -- unreserved
-    return string.gsub(s, '[^-._~%w]', function(c)
-        return string.format('%%%02X', string.byte(c))
+    return gsub(s, '[^-._~%w]', function(c)
+        return format('%%%02X', byte(c))
     end)
 end
 m.escape = escape
@@ -40,8 +41,8 @@ m.escape = escape
 local function escape_path (s)
     -- see RFC 3986
     -- unreserved + slash
-    return string.gsub(s, '[^-._~%w/]', function(c)
-        return string.format('%%%02X', string.byte(c))
+    return gsub(s, '[^-._~%w/]', function(c)
+        return format('%%%02X', byte(c))
     end)
 end
 
@@ -61,8 +62,8 @@ function m:finalize (oauth)
     local env = self.env
     local spore = env.spore
     local payload = spore.method.payload or {}
-    if not require 'Spore'.early_validate then
-        require 'Spore'.validate(spore.caller, spore.method, spore.params, spore.payload)
+    if not require'Spore'.early_validate then
+        require'Spore'.validate(spore.caller, spore.method, spore.params, spore.payload)
     end
     local path_info = env.PATH_INFO
     local query_string = env.QUERY_STRING

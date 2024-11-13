@@ -3,8 +3,7 @@
 --
 
 local pairs = pairs
-require 'Spore'.early_validate = false
-
+require'Spore'.early_validate = false
 
 local _ENV = nil
 local m = {}

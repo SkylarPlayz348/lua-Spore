@@ -10,10 +10,10 @@
 local assert = assert
 local ipairs = ipairs
 local tonumber = tonumber
-local checktype = require 'Spore'.checktype
-local new_from_lua = require 'Spore'.new_from_lua
-local slurp = require 'Spore.Protocols'.slurp
-local parse = require 'Spore.XML'.parse
+local checktype = require'Spore'.checktype
+local new_from_lua = require'Spore'.new_from_lua
+local slurp = require'Spore.Protocols'.slurp
+local parse = require'Spore.XML'.parse
 
 local _ENV = nil
 local m = {}

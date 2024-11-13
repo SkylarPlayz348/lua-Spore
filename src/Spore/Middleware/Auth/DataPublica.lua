@@ -6,13 +6,13 @@
     See http://www.data-publica.com/content/api/
 ]]
 
+local openssl_digest = require'openssl.digest'
+local url = require'socket.url'
 local pairs = pairs
-local tconcat = require 'table'.concat
-local tsort = require 'table'.sort
-local openssl_digest = require 'openssl.digest'
-local url = require 'socket.url'
-local request = require 'Spore.Protocols'.request
-require 'Spore'.early_validate = false
+local tconcat = table.concat
+local tsort = table.sort
+local request = require'Spore.Protocols'.request
+require'Spore'.early_validate = false
 
 local _ENV = nil
 local m = {}

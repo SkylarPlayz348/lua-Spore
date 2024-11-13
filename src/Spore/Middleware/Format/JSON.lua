@@ -2,11 +2,11 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local decode = require'json'.decode
+local encode = require'json'.encode
 local pcall = pcall
 local type = type
-local raises = require 'Spore'.raises
-local json = require 'json'
-
+local raises = require'Spore'.raises
 
 local _ENV = nil
 local m = {}
@@ -16,14 +16,14 @@ m['content-type'] = 'application/json'
 function m:call (req)
     local spore = req.env.spore
     if spore.payload and type(spore.payload) == 'table' then
-        spore.payload = json.encode(spore.payload)
+        spore.payload = encode(spore.payload)
         req.headers['content-type'] = m['content-type']
     end
     req.headers['accept'] = m['content-type']
     return  function (res)
                 if type(res.body) == 'string' and res.body:match'%S' then
                     local r, msg = pcall(function ()
-                        res.body = json.decode(res.body)
+                        res.body = decode(res.body)
                     end)
                     if not r then
                         if spore.errors then

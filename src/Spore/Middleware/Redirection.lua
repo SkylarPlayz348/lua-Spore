@@ -2,9 +2,8 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local url = require 'socket.url'
-local Protocols = require 'Spore.Protocols'
-
+local url = require'socket.url'
+local request = require'Spore.Protocols'.request
 
 local _ENV = nil
 local m = {}
@@ -33,7 +32,7 @@ function m:call (req)
                             req.env.spore.url_scheme = url.parse(location).scheme
                         end
                         req.headers['cookie'] = nil
-                        res = Protocols.request(req)
+                        res = request(req)
                         nredirect = nredirect + 1
                     else
                         break

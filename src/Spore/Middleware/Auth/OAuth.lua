@@ -2,19 +2,18 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local openssl_hmac = require'openssl.hmac'
+local base64 = require'mime'.b64
+local url = require'socket.url'
 local error = error
 local pairs = pairs
 local tostring = tostring
-local random = require 'math'.random
-local time = require 'os'.time
-local tconcat = require 'table'.concat
-local tsort = require 'table'.sort
-local openssl_hmac = require 'openssl.hmac'
-local mime = require 'mime'
-local url = require 'socket.url'
+local random = math.random
+local time = os.time
+local tconcat = table.concat
+local tsort = table.sort
 local escape = require 'Spore.Request'.escape
 local request = require 'Spore.Protocols'.request
-
 
 local _ENV = nil
 local m = {}
@@ -121,7 +120,7 @@ function m:call (req)
             local oauth_signature_base_string = base_string()
             if oparams.oauth_signature_method == 'HMAC-SHA1' then
                 local hmac_binary = hmac('sha1', oauth_signature_base_string, signature_key, true)
-                local hmac_b64 = mime.b64(hmac_binary)
+                local hmac_b64 = base64(hmac_binary)
                 oauth_signature = escape(hmac_b64)
             else
                 error(oparams.oauth_signature_method .. " is not supported")

@@ -3,8 +3,9 @@
 --
 
 local type = type
-local raises = require 'Spore'.raises
-local xml = require 'Spore.XML'
+local raises = require'Spore'.raises
+local dump = require'Spore.XML'.dump
+local parse = require'Spore.XML'.parse
 
 local _ENV = nil
 local m = {}
@@ -14,13 +15,13 @@ m['content-type'] = 'text/xml'
 function m:call (req)
     local spore = req.env.spore
     if spore.payload and type(spore.payload) == 'table' then
-        spore.payload = xml.dump(spore.payload, self)
+        spore.payload = dump(spore.payload, self)
         req.headers['content-type'] = m['content-type']
     end
     req.headers['accept'] = m['content-type']
     return  function (res)
                 if type(res.body) == 'string' and res.body:match'%S' then
-                    local r, msg = xml.parse(res.body, self)
+                    local r, msg = parse(res.body, self)
                     if r then
                         res.body = r
                     else

@@ -10,7 +10,7 @@ local ipairs = ipairs
 local pairs = pairs
 local tostring = tostring
 local type = type
-local xml = require 'lxp.lom'
+local parse = require'lxp.lom'.parse
 
 local _ENV = nil
 local m = {}
@@ -136,7 +136,7 @@ local function simplify (doc, options)
 end
 
 function m.parse (doc, options)
-    local r, msg = xml.parse(doc)
+    local r, msg = parse(doc)
     if r then
         return { [r.tag] = simplify(r, options or {}) }
     else

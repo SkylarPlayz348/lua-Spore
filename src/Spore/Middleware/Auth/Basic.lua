@@ -2,8 +2,7 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local mime = require 'mime'
-
+local base64 = require'mime'.b64
 
 local _ENV = nil
 local m = {}
@@ -11,7 +10,7 @@ local m = {}
 function m:call (req)
     if req.env.spore.authentication and self.username and self.password then
         req.headers['authorization'] =
-            'Basic ' .. mime.b64(self.username .. ':' .. self.password)
+            'Basic ' .. base64(self.username .. ':' .. self.password)
     end
 end
 

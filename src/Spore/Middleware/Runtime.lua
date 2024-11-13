@@ -2,18 +2,18 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local string = string
-local socket = require 'socket' -- See http://lua-users.org/wiki/HiResTimers
+local gettime = require'socket'.gettime  -- See http://lua-users.org/wiki/HiResTimers
+local format = string.format
 
 local _ENV = nil
 local m = {}
 
 function m:call (req)
-    local start_time = socket.gettime()
+    local start_time = gettime()
 
     return  function (res)
-                local diff = socket.gettime() - start_time
-                local str = string.format('%.4f', diff)
+                local diff = gettime() - start_time
+                local str = format('%.4f', diff)
                 local header = res.headers['x-spore-runtime']
                 if header then
                     res.headers['x-spore-runtime'] = header .. ',' .. str

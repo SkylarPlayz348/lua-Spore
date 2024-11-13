@@ -2,13 +2,12 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local openssl_digest = require'openssl.digest'
+local url = require'socket.url'
 local error = error
-local time = require 'os'.time
-local format = require 'string'.format
-local openssl_digest = require 'openssl.digest'
-local url = require 'socket.url'
-local Protocols = require 'Spore.Protocols'
-
+local time = os.time
+local format = string.format
+local request = require'Spore.Protocols'.request
 
 local _ENV = nil
 local m = {}
@@ -98,7 +97,7 @@ function m:call (req)
                 end
                 self.nc = 0
                 add_header()
-                return Protocols.request(req)
+                return request(req)
             end
             return res
         end

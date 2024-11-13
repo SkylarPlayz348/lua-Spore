@@ -3,6 +3,7 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
+local url = require'socket.url'
 local assert = assert
 local error = error
 local pairs = pairs
@@ -11,12 +12,10 @@ local setmetatable = setmetatable
 local tonumber = tonumber
 local tostring = tostring
 local type = type
-local unpack = require 'table'.unpack or unpack
-local io = require 'io'
-local url = require 'socket.url'
-local core = require 'Spore.Core'
-local slurp = require 'Spore.Protocols'.slurp
-
+local unpack = table.unpack or unpack
+local stderr = io.stderr
+local core = require'Spore.Core'
+local slurp = require'Spore.Protocols'.slurp
 
 local _ENV = nil
 local m = {}
@@ -128,7 +127,7 @@ local function wrap (self, name, method, args)
             form_data       = method['form-data'],
             headers         = method.headers,
             payload         = payload,
-            errors          = m.errors or io.stderr,
+            errors          = m.errors or stderr,
             debug           = m.debug,
             url_scheme      = base_url.scheme,
             format          = method.formats,
@@ -234,9 +233,9 @@ local function new_from_string (...)
     end
 
     local obj = new()
-    local json = require 'json'
+    local decode = require'json'.decode
     for i = 1, nb do
-        local spec = json.decode(args[i])
+        local spec = decode(args[i])
         populate(obj, spec, opts)
     end
     return obj

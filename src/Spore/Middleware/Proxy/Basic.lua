@@ -2,18 +2,17 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local base64 = require'mime'.b64
+local url = require'socket.url'
 local assert = assert
-local os = require 'os'
-local mime = require 'mime'
-local url = require 'socket.url'
-
+local getenv = os.getenv
 
 local _ENV = nil
 local m = {}
 
 local function _env_proxy (scheme)
     local name = scheme:upper() .. '_PROXY'
-    local v = os.getenv(name)
+    local v = getenv(name)
     assert(v, "no " .. name)
     local proxy = url.parse(v)
     return {
@@ -54,7 +53,7 @@ function m:call (req)
         userinfo = self.username .. ':' .. self.password
     end
     if userinfo then
-        req.headers['proxy-authorization'] = 'Basic ' .. mime.b64(userinfo)
+        req.headers['proxy-authorization'] = 'Basic ' .. base64(userinfo)
     end
 end
 

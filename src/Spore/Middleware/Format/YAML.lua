@@ -2,11 +2,11 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local dump = require'lyaml'.dump
+local load = require'lyaml'.load
 local pcall = pcall
 local type = type
-local raises = require 'Spore'.raises
-local yaml = require 'lyaml'
-
+local raises = require'Spore'.raises
 
 local _ENV = nil
 local m = {}
@@ -16,14 +16,14 @@ m['content-type'] = 'text/x-yaml'
 function m:call (req)
     local spore = req.env.spore
     if spore.payload and type(spore.payload) == 'table' then
-        spore.payload = yaml.dump({ spore.payload })
+        spore.payload = dump({ spore.payload })
         req.headers['content-type'] = m['content-type']
     end
     req.headers['accept'] = m['content-type']
     return  function (res)
                 if type(res.body) == 'string' and res.body:match'%S' then
                     local r, msg = pcall(function ()
-                        res.body = yaml.load(res.body)
+                        res.body = load(res.body)
                     end)
                     if not r then
                         if spore.errors then

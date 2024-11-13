@@ -3,14 +3,13 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
+local decode = require'json'.decode
 local error = error
 local pairs = pairs
 local type = type
-local checktype = require 'Spore'.checktype
-local new_from_lua = require 'Spore'.new_from_lua
-local slurp = require 'Spore.Protocols'.slurp
-local decode = require 'json'.decode
-
+local checktype = require'Spore'.checktype
+local new_from_lua = require'Spore'.new_from_lua
+local slurp = require'Spore.Protocols'.slurp
 
 local _ENV = nil
 local m = {}

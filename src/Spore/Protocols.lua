@@ -3,22 +3,24 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
+local ltn12 = require'ltn12'            -- luasocket
+local base64 = require'mime'.b64        -- luasocket
+local url = require'socket.url'         -- luasocket
 local assert = assert
 local pairs = pairs
 local pcall = pcall
 local require = require
 local tostring = tostring
 local type = type
-local unpack = require 'table'.unpack or unpack
-local io = require 'io'
-local math = require 'math'
-local string = require 'string'
-local ltn12 = require 'ltn12'           -- luasocket
-local mime = require 'mime'             -- luasocket
-local url = require 'socket.url'        -- luasocket
-local tconcat = require 'table'.concat
-math.randomseed(os.time())
+local unpack = table.unpack or unpack
+local open = io.open
+local random = math.random
+local char = string.char
+local tconcat = table.concat
 
+if _VERSION < 'Lua 5.4' then
+    math.randomseed(os.time())
+end
 
 local _ENV = nil
 local m = {}
@@ -33,14 +35,14 @@ if not r then
     end
 end
 local protocol = {
-    http    = http or require 'socket.http',
+    http    = http or require'socket.http',
     https   = http or https,
 }
 
 local function slurp (name)
     local uri = url.parse(name)
     if not uri.scheme or uri.scheme == 'file' then
-        local f, msg = io.open(uri.path)
+        local f, msg = open(uri.path)
         assert(f, msg)
         local content = f:read '*a'
         f:close()
@@ -65,9 +67,9 @@ m.slurp = slurp
 local function boundary (size)
     local t = {}
     for i = 1, 3 * size do
-        t[#t+1] = math.random(256) - 1
+        t[#t+1] = random(256) - 1
     end
-    local b = mime.b64(string.char(unpack(t))):gsub('%W', 'X')
+    local b = base64(char(unpack(t))):gsub('%W', 'X')
     return b
 end
 

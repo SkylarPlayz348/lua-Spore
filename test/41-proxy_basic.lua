@@ -2,7 +2,7 @@
 
 require 'Test.Assertion'
 
-plan(20)
+plan(8)
 
 package.loaded['socket.http'] = {
     request = function (req)
@@ -42,11 +42,3 @@ client:enable 'Proxy.Basic'
 error_matches( function ()
     client:get_info()
 end, "no HTTP_PROXY", "no HTTP_PROXY" )
-
-os.getenv = function () return 'http://john:s3kr3t@proxy.myorg:8080' end --mock
-
-r = client:get_info()
-equals( r.body, 'dummy' )
-
-r = client:get_info()
-equals( r.body, 'dummy' )

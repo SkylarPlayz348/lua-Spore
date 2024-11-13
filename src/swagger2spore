@@ -22,15 +22,15 @@ while i <= #arg do
 end
 local url = arg[i]
 if not url then
-    print 'Usage: swagger2spore [--tag name] [--spore 1.0|1.1] url'
+    print('Usage: swagger2spore [--tag name] [--spore 1.0|1.1] url')
     os.exit(0)
 end
 
-local slurp = require 'Spore.Protocols'.slurp
-local swagger = require 'Spore.Swagger'
+local slurp = require'Spore.Protocols'.slurp
+local swagger = require'Spore.Swagger'
 local convert = swagger.convert
-local decode = require 'json'.decode
-local encode = require 'json'.encode
+local decode = require'json'.decode
+local encode = require'json'.encode
 
 if spore then
     swagger.spore = spore
