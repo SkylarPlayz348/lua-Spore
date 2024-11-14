@@ -94,7 +94,7 @@ function m.new_from_discovery (api, opts)
                 },
             },
         }
-        discovery:enable 'Format.JSON'
+        discovery:enable('Format.JSON')
         local r = discovery:get(api)
         return new_from_lua(convert(r.body), opts)
     end

@@ -14,7 +14,7 @@ local tconcat = table.concat
 
 local _ENV = nil
 local m = {}
-local mt = { __index = m }
+local mt = {}
 
 m.redirect = false
 
@@ -26,7 +26,7 @@ function m.new (env)
             ['user-agent'] = env.HTTP_USER_AGENT,
         },
     }
-    return setmetatable(obj, mt)
+    return setmetatable(obj, { __index = mt })
 end
 
 local function escape (s)
@@ -46,7 +46,7 @@ local function escape_path (s)
     end)
 end
 
-function m:finalize (oauth)
+function mt:finalize (oauth)
     local function gsub2 (s, patt1, patt2, repl)
         repl = repl:gsub('%%', '%%%%')
         local r, n = s:gsub(patt1, repl)

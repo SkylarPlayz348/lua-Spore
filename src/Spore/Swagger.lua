@@ -34,21 +34,20 @@ local ops = {
 local function convert (doc, tag)
     local spore = {
         name = doc.info.title,
+        description = doc.info.description,
         version = doc.info.version,
         methods = {},
         authentication = doc.security and true or nil,
     }
-    local description
     if tag and doc.tags then
         for i = 1, #doc.tags do
             local item = doc.tags[i]
             if item.name == tag then
-                description = item.description
+                spore.description = item.description or spore.description
                 break
             end
         end
     end
-    spore.description = description or doc.info.description
     if doc.host and doc.basePath and doc.schemes and doc.schemes[1] then
         spore.base_url = doc.schemes[1] .. '://' .. doc.host .. doc.basePath
     end
@@ -119,7 +118,7 @@ local function convert (doc, tag)
                         local expected_status
                         if not meth.responses.default then
                             expected_status = {}
-                           for status in pairs(meth.responses) do
+                            for status in pairs(meth.responses) do
                                 expected_status[#expected_status+1] = tonumber(status)
                             end
                         end

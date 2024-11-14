@@ -16,6 +16,6 @@ is_table( req.headers )
 equals( req.headers['x-do-not-track'], nil )
 
 local r = mw.call( {}, req )
-equals( req.headers['x-do-not-track'], 1, "x-do-not-track is set" )
+equals( req.headers['x-do-not-track'], '1', "x-do-not-track is set" )
 equals( r, nil )
 

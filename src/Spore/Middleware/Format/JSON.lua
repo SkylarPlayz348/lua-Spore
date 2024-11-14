@@ -15,20 +15,22 @@ m['content-type'] = 'application/json'
 
 function m:call (req)
     local spore = req.env.spore
-    if spore.payload and type(spore.payload) == 'table' then
-        spore.payload = encode(spore.payload)
+    local payload = spore.payload
+    if payload and type(payload) == 'table' then
+        spore.payload = encode(payload)
         req.headers['content-type'] = m['content-type']
     end
     req.headers['accept'] = m['content-type']
     return  function (res)
-                if type(res.body) == 'string' and res.body:match'%S' then
+                local body = res.body
+                if type(body) == 'string' and body:match'%S' then
                     local r, msg = pcall(function ()
-                        res.body = decode(res.body)
+                        res.body = decode(body)
                     end)
                     if not r then
                         if spore.errors then
                             spore.errors:write(msg, "\n")
-                            spore.errors:write(res.body, "\n")
+                            spore.errors:write(body, "\n")
                         end
                         if res.status == 200 then
                             raises(res, msg)

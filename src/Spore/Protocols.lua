@@ -23,9 +23,6 @@ if _VERSION < 'Lua 5.4' then
     math.randomseed(os.time())
 end
 
-local _ENV = nil
-local m = {}
-
 local r, http, https
 r, http = pcall(require, 'http.compat.socket')  -- lua-http
 if not r then
@@ -39,6 +36,9 @@ local protocol = {
     http    = http or require'socket.http',
     https   = http or https,
 }
+
+local _ENV = nil
+local m = {}
 
 local function slurp (name)
     local uri = parse(name)
@@ -67,7 +67,7 @@ m.slurp = slurp
 
 local function boundary (size)
     local t = {}
-    for i = 1, 3 * size do
+    for _ = 1, 3 * size do
         t[#t+1] = random(256) - 1
     end
     local b = base64(char(unpack(t))):gsub('%W', 'X')
@@ -113,7 +113,7 @@ local function request (req)
     if form_data then
         local content, _boundary = _form_data(form_data)
         req.source = ltn12.source.string(content)
-        req.headers['content-length'] = content:len()
+        req.headers['content-length'] = tostring(#content)
         req.headers['content-type'] = 'multipart/form-data; boundary=' .. _boundary
     end
 
@@ -123,15 +123,15 @@ local function request (req)
             payload = encode(payload)
         end
         req.source = ltn12.source.string(payload)
-        req.headers['content-length'] = payload:len()
+        req.headers['content-length'] = tostring(#payload)
         req.headers['content-type'] = req.headers['content-type'] or 'application/x-www-form-urlencoded'
     end
 
     if req.method == 'POST' then
         if req.body then
-            req.headers['content-length'] = #req.body
+            req.headers['content-length'] = tostring(#req.body)
         elseif not req.headers['content-length'] then
-            req.headers['content-length'] = 0
+            req.headers['content-length'] = '0'
         end
     end
 
@@ -144,7 +144,7 @@ local function request (req)
             spore.debug:write(k, ": ", v, "\n")
         end
     end
-    local _, status, headers, line = prot.request(req, req.body)
+    local _, status, headers, line = prot.request(req)
     if spore.debug then
         spore.debug:write(line or status, "\n")
     end

@@ -21,15 +21,18 @@ local function _enable_if (self, cond, mw, args)
     end
     local _m = require(mw)
     assert(type(_m.call) == 'function', mw .. " without a function call")
-    local f = function (req)
-        local res = _m.call(args, req)
-        if type(res) == 'thread' then
-            yield()
-            res = select(2, resume(res))
-        end
-        return res
-    end
-    local t = self.middlewares; t[#t+1] = { cond = cond, code = f }
+    local t = self.middlewares
+    t[#t+1] = {
+        cond = cond,
+        code = function (req)
+            local res = _m.call(args, req)
+            if type(res) == 'thread' then
+                yield()
+                res = select(2, resume(res))
+            end
+            return res
+        end,
+    }
 end
 
 function m:enable_if (cond, mw, args)
@@ -38,7 +41,7 @@ function m:enable_if (cond, mw, args)
     checktype('enable_if', 3, mw, 'string')
     args = args or {}
     checktype('enable_if', 4, args, 'table')
-    return _enable_if(self, cond, mw, args)
+    _enable_if(self, cond, mw, args)
 end
 
 function m:enable (mw, args)
@@ -46,7 +49,7 @@ function m:enable (mw, args)
     checktype('enable', 2, mw, 'string')
     args = args or {}
     checktype('enable', 3, args, 'table')
-    return _enable_if(self, function () return true end, mw, args)
+    _enable_if(self, function () return true end, mw, args)
 end
 
 function m:reset_middlewares ()
@@ -64,7 +67,7 @@ function m:http_request (env)
             local res = mw.code(req)
             if type(res) == 'function' then
                 callbacks[#callbacks+1] = res
-            elseif res then
+            elseif type(res) == 'table' then
                 if res.status == 599 then
                     return res
                 end

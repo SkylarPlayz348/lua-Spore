@@ -13,14 +13,19 @@ local m = {}
 m.max_redirect = 5
 
 function m:call (req)
+    local redirect_status = {
+        [301] = true,  -- Moved Permanently
+        [302] = true,  -- Found (Moved Temporarily)
+        [303] = true,  -- See Other
+        [307] = true,  -- Temporary Redirect
+    }
     local nredirect = 0
 
     return  function (res)
                 while nredirect < m.max_redirect do
                     local location = res.headers and res.headers['location']
                     local status = res.status
-                    if location and (status == 301 or status == 302
-                                  or status == 303 or status == 307) then
+                    if location and redirect_status[status] then
                         if req.headers['host'] then
                             local uri = parse(location)
                             req.headers['host'] = uri.host

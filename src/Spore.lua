@@ -161,20 +161,17 @@ local function wrap (self, name, method, args)
     return response
 end
 
-local mt = {
-    __index = core,
-}
 local function new ()
     local obj = {
         middlewares = {}
     }
-    return setmetatable(obj, mt)
+    return setmetatable(obj, { __index = core })
 end
 
 local function populate (obj, spec, opts)
     assert(spec.methods, "no method in spec")
+    local methname_modifier = m.methname_modifier
     for k, v in pairs(spec.methods) do
-        local methname_modifier = m.methname_modifier
         if type(methname_modifier) == 'function' then
             k = methname_modifier(k)
         end

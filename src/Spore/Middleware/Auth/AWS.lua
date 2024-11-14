@@ -40,7 +40,7 @@ function m:call (req)
 
     local function get_canonical_headers ()
         local headers_amz = {}
-        for k, v in pairs(req.headers) do
+        for k in pairs(req.headers) do
             if k:match'^x%-amz%-' then
                 headers_amz[#headers_amz+1] = k
             end
@@ -97,7 +97,7 @@ function m:call (req)
 
         local payload = spore.payload
         if payload then
-            req.headers['content-length'] = payload:len()
+            req.headers['content-length'] = tostring(#payload)
             req.headers['content-type'] = req.headers['content-type'] or 'application/x-www-form-urlencoded'
             if spore.headers and spore.headers['Content-MD5'] == 'AWS' then
                 req.headers['content-md5'] = base16(digest('md5', payload))

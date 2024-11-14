@@ -140,7 +140,7 @@ function m.parse (doc, options)
     if r then
         return { [r.tag] = simplify(r, options or {}) }
     else
-        return r, msg
+        return nil, msg
     end
 end
 

@@ -10,6 +10,7 @@ local openssl_digest = require'openssl.digest'.new
 local parse = require'socket.url'.parse
 local url = require'socket.url'.build
 local pairs = pairs
+local tostring = tostring
 local tconcat = table.concat
 local tsort = table.sort
 local request = require'Spore.Protocols'.request
@@ -31,7 +32,7 @@ function m:call (req)
     local spore = env.spore
     local params = spore.params
 
-     local function get_string_to_sign ()
+    local function get_string_to_sign ()
         local u = parse(req.url)
         u.query = nil
         local t = { url(u) }            -- url without query
@@ -45,7 +46,7 @@ function m:call (req)
         tsort(names)
         for i = 1, #names do
             local name = names[i]
-            t[#t+1] = name .. '=' .. spore.params[name]
+            t[#t+1] = name .. '=' .. tostring(spore.params[name])
         end
         t[#t+1] = self.password
         return tconcat(t, ',')
