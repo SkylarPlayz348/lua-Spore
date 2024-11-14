@@ -2,8 +2,9 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local openssl_digest = require'openssl.digest'
-local url = require'socket.url'
+local openssl_digest = require'openssl.digest'.new
+local parse = require'socket.url'.parse
+local url = require'socket.url'.build
 local error = error
 local time = os.time
 local format = string.format
@@ -14,9 +15,12 @@ local m = {}
 
 --  see RFC-2617
 
-local function digest (dtype, s)
-    local d = openssl_digest.new(dtype):final(s)
-    return d:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+local function base16 (s)
+    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+end
+
+local function digest (algo, s)
+    return openssl_digest(algo):final(s)
 end
 
 function m.generate_nonce ()
@@ -24,8 +28,8 @@ function m.generate_nonce ()
 end
 
 local function path_query (uri)
-    local t = url.parse(uri)
-    return url.build{ path = t.path, query = t.query }
+    local t = parse(uri)
+    return url{ path = t.path, query = t.query }
 end
 
 function m:call (req)
@@ -35,22 +39,22 @@ function m:call (req)
         local cnonce = m.generate_nonce()
         local uri = path_query(req.url)
         local ha1, ha2, response
-        ha1 = digest('md5', self.username .. ':'
-                         .. self.realm .. ':'
-                         .. self.password)
-        ha2 = digest('md5', req.method .. ':'
-                         .. uri)
+        ha1 = base16(digest('md5', self.username .. ':'
+                                .. self.realm .. ':'
+                                .. self.password))
+        ha2 = base16(digest('md5', req.method .. ':'
+                                .. uri))
         if self.qop then
-            response = digest('md5', ha1 .. ':'
-                                  .. self.nonce .. ':'
-                                  .. nc .. ':'
-                                  .. cnonce .. ':'
-                                  .. self.qop .. ':'
-                                  .. ha2)
+            response = base16(digest('md5', ha1 .. ':'
+                                         .. self.nonce .. ':'
+                                         .. nc .. ':'
+                                         .. cnonce .. ':'
+                                         .. self.qop .. ':'
+                                         .. ha2))
         else
-            response = digest('md5', ha1 .. ':'
-                                  .. self.nonce .. ':'
-                                  .. ha2)
+            response = base16(digest('md5', ha1 .. ':'
+                                         .. self.nonce .. ':'
+                                         .. ha2))
         end
         local auth = 'Digest username="' .. self.username
                   .. '", realm="' .. self.realm

@@ -3,7 +3,8 @@
 --
 
 local base64 = require'mime'.b64
-local url = require'socket.url'
+local parse = require'socket.url'.parse
+local url = require'socket.url'.build
 local assert = assert
 local getenv = os.getenv
 
@@ -14,9 +15,9 @@ local function _env_proxy (scheme)
     local name = scheme:upper() .. '_PROXY'
     local v = getenv(name)
     assert(v, "no " .. name)
-    local proxy = url.parse(v)
+    local proxy = parse(v)
     return {
-        proxy = url.build{
+        proxy = url{
             scheme  = proxy.scheme,
             host    = proxy.host,
             port    = proxy.port,
@@ -42,7 +43,7 @@ function m:call (req)
     end
     req.headers['host'] = env.SERVER_NAME
 
-    local proxy = url.parse(self.proxy)
+    local proxy = parse(self.proxy)
     env.SERVER_NAME = proxy.host
     env.SERVER_PORT = proxy.port
 

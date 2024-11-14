@@ -2,7 +2,9 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local url = require'socket.url'
+local absolute = require'socket.url'.absolute
+local parse = require'socket.url'.parse
+local url = require'socket.url'.build
 local request = require'Spore.Protocols'.request
 
 local _ENV = nil
@@ -20,16 +22,16 @@ function m:call (req)
                     if location and (status == 301 or status == 302
                                   or status == 303 or status == 307) then
                         if req.headers['host'] then
-                            local uri = url.parse(location)
+                            local uri = parse(location)
                             req.headers['host'] = uri.host
-                            local proxy = url.parse(req.url)
+                            local proxy = parse(req.url)
                             uri.host = proxy.host
                             uri.port = proxy.port
-                            req.url = url.build(uri)
+                            req.url = url(uri)
                             req.env.spore.url_scheme = uri.scheme
                         else
-                            req.url = url.absolute(req.url, location)
-                            req.env.spore.url_scheme = url.parse(location).scheme
+                            req.url = absolute(req.url, location)
+                            req.env.spore.url_scheme = parse(location).scheme
                         end
                         req.headers['cookie'] = nil
                         res = request(req)

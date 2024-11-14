@@ -9,7 +9,7 @@ local select = select
 local type = type
 local resume = coroutine.resume
 local yield = coroutine.yield
-local Request = require'Spore.Request'
+local Request = require'Spore.Request'.new
 local request = require'Spore.Protocols'.request
 
 local _ENV = nil
@@ -54,7 +54,7 @@ function m:reset_middlewares ()
 end
 
 function m:http_request (env)
-    local req = Request.new(env)
+    local req = Request(env)
     local callbacks = {}
     local response
     local middlewares = self.middlewares

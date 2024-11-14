@@ -5,7 +5,7 @@
 
 local ltn12 = require'ltn12'            -- luasocket
 local base64 = require'mime'.b64        -- luasocket
-local url = require'socket.url'         -- luasocket
+local parse = require'socket.url'.parse -- luasocket
 local assert = assert
 local pairs = pairs
 local pcall = pcall
@@ -40,7 +40,7 @@ local protocol = {
 }
 
 local function slurp (name)
-    local uri = url.parse(name)
+    local uri = parse(name)
     if not uri.scheme or uri.scheme == 'file' then
         local f, msg = open(uri.path)
         assert(f, msg)

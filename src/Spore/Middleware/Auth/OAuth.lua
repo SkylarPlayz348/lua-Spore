@@ -2,9 +2,9 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local openssl_hmac = require'openssl.hmac'
 local base64 = require'mime'.b64
-local url = require'socket.url'
+local openssl_hmac = require'openssl.hmac'.new
+local url = require'socket.url'.build
 local error = error
 local pairs = pairs
 local tostring = tostring
@@ -24,9 +24,12 @@ local m = {}
         RFC 5849 : The OAuth 1.0 Protocol
 --]]
 
-local function hmac (dtype, s, key, raw)
-    local d = openssl_hmac.new(key, dtype):final(s)
-    return raw and d or d:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+local function base16 (s)
+    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+end
+
+local function hmac (algo, s, key)
+    return openssl_hmac(key, algo):final(s)
 end
 
 function m.generate_timestamp ()
@@ -34,7 +37,7 @@ function m.generate_timestamp ()
 end
 
 function m.generate_nonce ()
-    return hmac('sha1', tostring(random()) .. 'random' .. tostring(time()), 'keyyyy')
+    return base16(hmac('sha1', tostring(random()) .. 'random' .. tostring(time()), 'keyyyy'))
 end
 
 function m:call (req)
@@ -70,7 +73,7 @@ function m:call (req)
         if port == '443' and scheme == 'https' then
             port = nil
         end
-        local base_url = url.build {
+        local base_url = url{
             scheme  = scheme,
             host    = env.SERVER_NAME,
             port    = port,
@@ -119,7 +122,7 @@ function m:call (req)
             oparams.oauth_nonce = m.generate_nonce()
             local oauth_signature_base_string = base_string()
             if oparams.oauth_signature_method == 'HMAC-SHA1' then
-                local hmac_binary = hmac('sha1', oauth_signature_base_string, signature_key, true)
+                local hmac_binary = hmac('sha1', oauth_signature_base_string, signature_key)
                 local hmac_b64 = base64(hmac_binary)
                 oauth_signature = escape(hmac_b64)
             else

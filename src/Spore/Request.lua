@@ -2,7 +2,7 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local url = require'socket.url'
+local url = require'socket.url'.build
 local pairs = pairs
 local setmetatable = setmetatable
 local tostring = tostring
@@ -123,7 +123,7 @@ function m:finalize (oauth)
         spore.form_data = form
     end
     self.method = env.REQUEST_METHOD
-    self.url = url.build {
+    self.url = url{
         scheme  = spore.url_scheme,
         host    = env.SERVER_NAME,
         port    = env.SERVER_PORT,

@@ -6,8 +6,9 @@
     See http://www.data-publica.com/content/api/
 ]]
 
-local openssl_digest = require'openssl.digest'
-local url = require'socket.url'
+local openssl_digest = require'openssl.digest'.new
+local parse = require'socket.url'.parse
+local url = require'socket.url'.build
 local pairs = pairs
 local tconcat = table.concat
 local tsort = table.sort
@@ -17,9 +18,12 @@ require'Spore'.early_validate = false
 local _ENV = nil
 local m = {}
 
-local function digest (dtype, s)
-    local d = openssl_digest.new(dtype):final(s)
-    return d:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+local function base16 (s)
+    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+end
+
+local function digest (algo, s)
+    return openssl_digest(algo):final(s)
 end
 
 function m:call (req)
@@ -28,9 +32,9 @@ function m:call (req)
     local params = spore.params
 
      local function get_string_to_sign ()
-        local u = url.parse(req.url)
+        local u = parse(req.url)
         u.query = nil
-        local t = { url.build(u) }      -- url without query
+        local t = { url(u) }            -- url without query
 
         local names = {}
         for k in pairs(params) do
@@ -54,7 +58,7 @@ function m:call (req)
         params.key = self.key
 
         req:finalize()
-        req.url = req.url .. '&signature=' .. digest('sha1', get_string_to_sign())
+        req.url = req.url .. '&signature=' .. base16(digest('sha1', get_string_to_sign()))
 
         return request(req)
     end

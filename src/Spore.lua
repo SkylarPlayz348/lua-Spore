@@ -2,8 +2,7 @@
 --
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
-
-local url = require'socket.url'
+local parse = require'socket.url'.parse
 local assert = assert
 local error = error
 local pairs = pairs
@@ -105,8 +104,8 @@ local function wrap (self, name, method, args)
         validate(name, method, params, payload)
     end
 
-    local base_url = url.parse(method.base_url)
-    local path_url = url.parse(method.path) or {}
+    local base_url = parse(method.base_url)
+    local path_url = parse(method.path) or {}
     local path_info = (base_url.path or '') .. (path_url.path or '')
     path_info = path_info:gsub('//', '/')
 
@@ -194,7 +193,7 @@ local function populate (obj, spec, opts)
         assert(type(v['form-data'] or {}) == 'table', "form-data of " .. k .. " is not an hash")
         assert(type(v.headers or {}) == 'table', "headers of " .. k .. " is not an hash")
         assert(v.base_url, k .. ": base_url is missing")
-        local uri = url.parse(v.base_url)
+        local uri = parse(v.base_url)
         assert(uri, k .. ": base_url is invalid")
         assert(uri.host, k .. ": base_url without host")
         assert(uri.scheme, k .. ": base_url without scheme")

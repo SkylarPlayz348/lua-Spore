@@ -7,8 +7,8 @@
 ]]
 
 local base64 = require'mime'.b64
-local openssl_digest = require'openssl.digest'
-local openssl_hmac = require'openssl.hmac'
+local openssl_digest = require'openssl.digest'.new
+local openssl_hmac = require'openssl.hmac'.new
 local pairs = pairs
 local tostring = tostring
 local tconcat = table.concat
@@ -20,13 +20,16 @@ require'Spore'.early_validate = false
 local _ENV = nil
 local m = {}
 
-local function digest (dtype, s)
-    local d = openssl_digest.new(dtype):final(s)
-    return d:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+local function base16 (s)
+    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
 end
 
-local function hmac (dtype, s, key)
-    return openssl_hmac.new(key, dtype):final(s)
+local function digest (algo, s)
+    return openssl_digest(algo):final(s)
+end
+
+local function hmac (algo, s, key)
+    return openssl_hmac(key, algo):final(s)
 end
 
 function m:call (req)
@@ -97,7 +100,7 @@ function m:call (req)
             req.headers['content-length'] = payload:len()
             req.headers['content-type'] = req.headers['content-type'] or 'application/x-www-form-urlencoded'
             if spore.headers and spore.headers['Content-MD5'] == 'AWS' then
-                req.headers['content-md5'] = digest('md5', payload)
+                req.headers['content-md5'] = base16(digest('md5', payload))
             end
         end
 
