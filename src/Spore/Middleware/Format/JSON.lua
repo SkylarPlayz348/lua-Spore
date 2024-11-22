@@ -22,6 +22,7 @@ function m:call (req)
         req.headers['content-type'] = m['content-type']
     end
     req.headers['accept'] = m['content-type']
+
     return  function (res)
                 local body = res.body
                 if type(body) == 'string' and match(body, '%S') then

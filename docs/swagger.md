@@ -15,7 +15,7 @@ client for Lua.
 
 Instanciate a ReST client from a
 [Swagger / OpenAPI](https://www.openapis.org/)
-specification defined by an URL or a filename.
+specification defined by an URL or a filename (encoded in JSON).
 
 The optional table `options` allows to overwrite some parameters of the description
 (see `Spore.new_from_spec`).

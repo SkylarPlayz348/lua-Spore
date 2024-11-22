@@ -1,5 +1,15 @@
 Revision history for lua-Spore
 
+0.3.4  Sat Dec  7 15:30:00 2024
+	- testsuite with TestAssertion
+	- switch to luaossl instead of luacrypto
+	- minor refactors
+	- remove dependency on string metatable
+	- handle OpenAPI 3.x
+	- add middleware Cookie.Session
+	- use RAML as Spore specification
+	- add raml2spore utility
+
 0.3.3  Sat Jan 20 21:30:00 2018
 	- optional support of lua-http (see issue#23)
 

@@ -6,12 +6,8 @@ if not pcall(require, 'lxp.lom') then
     skip_all 'no xml'
 end
 
-plan(24)
+plan(23)
 
-if not require_ok 'Spore.Middleware.Format.XML' then
-    skip_rest "no Spore.Middleware.Format.XML"
-    os.exit()
-end
 local xml = require 'Spore.XML'
 local options = { indent = '  ' }
 

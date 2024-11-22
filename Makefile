@@ -136,7 +136,7 @@ bed:
 	bed/bin/luarocks install luajson
 	bed/bin/luarocks install lualogging
 	bed/bin/luarocks install luaossl
-	bed/bin/luarocks install lyaml 6.1.1
+	bed/bin/luarocks install lyaml
 	bed/bin/luarocks install luacheck
 	bed/bin/luarocks install luacov
 	bed/bin/luarocks install luacov-console

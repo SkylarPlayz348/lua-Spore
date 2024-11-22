@@ -1,6 +1,6 @@
 
 name = "lua-spore"
-version = "0.3.3"
+version = "0.3.4"
 
 desc = "a generic ReST client"
 author = "Francois Perrad"
