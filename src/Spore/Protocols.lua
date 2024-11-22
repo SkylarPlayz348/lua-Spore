@@ -3,6 +3,7 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
+local encode = require'json'.encode
 local ltn12 = require'ltn12'            -- luasocket
 local base64 = require'mime'.b64        -- luasocket
 local parse = require'socket.url'.parse -- luasocket
@@ -119,7 +120,7 @@ local function request (req)
     local payload = spore.payload
     if payload then
         if type(payload) == 'table' then
-            payload = require'json'.encode(payload)
+            payload = encode(payload)
         end
         req.source = ltn12.source.string(payload)
         req.headers['content-length'] = payload:len()

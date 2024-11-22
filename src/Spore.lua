@@ -2,11 +2,11 @@
 --
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
+local decode = require'json'.decode
 local parse = require'socket.url'.parse
 local assert = assert
 local error = error
 local pairs = pairs
-local require = require
 local setmetatable = setmetatable
 local tonumber = tonumber
 local tostring = tostring
@@ -232,7 +232,6 @@ local function new_from_string (...)
     end
 
     local obj = new()
-    local decode = require'json'.decode
     for i = 1, nb do
         local spec = decode(args[i])
         populate(obj, spec, opts)
