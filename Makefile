@@ -5,14 +5,16 @@ LUACHECK:= $(CURDIR)/bed/bin/luacheck
 LUAROCKS:= $(CURDIR)/bed/bin/luarocks
 LUACOV  := $(CURDIR)/bed/bin/luacov
 LUACOV_C:= $(CURDIR)/bed/bin/luacov-console
+TL      := $(CURDIR)/bed/bin/tl
 else
 LUA     := lua
 LUACHECK:= luacheck
 LUAROCKS:= luarocks
 LUACOV  := luacov
 LUACOV_C:= luacov-console
+TL      := tl
 endif
-VERSION := $(shell LUA_PATH=";;src/?.lua" $(LUA) -e "m = require [[Spore]]; print(m._VERSION)")
+VERSION := $(shell LUA_PATH=";;src/?.lua" $(LUA) -e "r, m = pcall(require, [[Spore]]); print(r and m._VERSION)")
 TARBALL := lua-spore-$(VERSION).tar.gz
 REV     := 1
 
@@ -25,8 +27,41 @@ INSTALL := install
 
 BED_OPTS:= --lua 5.3
 
-all:
-	@echo "Nothing to build here, you can just make install"
+GEN_LUA := \
+    src/Spore.lua \
+    src/Spore/GoogleDiscovery.lua \
+    src/Spore/OpenAPI.lua \
+    src/Spore/Protocols.lua \
+    src/Spore/RAML.lua \
+    src/Spore/Request.lua \
+    src/Spore/Swagger.lua \
+    src/Spore/WADL.lua \
+    src/Spore/XML.lua \
+    src/Spore/Middleware/Cache.lua \
+    src/Spore/Middleware/DoNotTrack.lua \
+    src/Spore/Middleware/Logging.lua \
+    src/Spore/Middleware/Mock.lua \
+    src/Spore/Middleware/Redirection.lua \
+    src/Spore/Middleware/Runtime.lua \
+    src/Spore/Middleware/UserAgent.lua \
+    src/Spore/Middleware/Auth/AWS.lua \
+    src/Spore/Middleware/Auth/Basic.lua \
+    src/Spore/Middleware/Auth/Bearer.lua \
+    src/Spore/Middleware/Auth/DataPublica.lua \
+    src/Spore/Middleware/Auth/Digest.lua \
+    src/Spore/Middleware/Auth/OAuth.lua \
+    src/Spore/Middleware/Cookie/Session.lua \
+    src/Spore/Middleware/Format/JSON.lua \
+    src/Spore/Middleware/Format/XML.lua \
+    src/Spore/Middleware/Format/YAML.lua \
+    src/Spore/Middleware/Parameter/Default.lua \
+    src/Spore/Middleware/Parameter/Force.lua \
+    src/Spore/Middleware/Proxy/Basic.lua
+
+all: $(GEN_LUA)
+
+%.lua: %.tl
+	$(TL) gen --check --gen-compat=off -I types -o $@ $^
 
 install:
 	$(INSTALL) -m 755 -D src/discovery2spore                        $(BINDIR)/discovery2spore
@@ -140,6 +175,7 @@ bed:
 	bed/bin/luarocks install luacov
 	bed/bin/luarocks install luacov-console
 	bed/bin/luarocks install luacov-reporter-lcov
+	bed/bin/luarocks install --dev tl
 	hererocks bed --show
 	bed/bin/luarocks list
 
@@ -185,6 +221,7 @@ pages:
 	mkdocs build -d public
 
 clean:
+	rm -f $(GEN_LUA)
 	rm -f MANIFEST *.bak luacov.* *.rockspec README.html
 
 realclean: clean

@@ -10,6 +10,15 @@
 /*.html
 /*.txt
 
+/src/Spore.lua
+/src/Spore/*.lua
+/src/Spore/Middleware/*.lua
+/src/Spore/Middleware/Auth/*.lua
+/src/Spore/Middleware/Cookie/*.lua
+/src/Spore/Middleware/Format/*.lua
+/src/Spore/Middleware/Parameter/*.lua
+/src/Spore/Middleware/Proxy/*.lua
+
 /luacov.*
 /*.lua
 /*.json
