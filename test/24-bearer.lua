@@ -10,7 +10,7 @@ if not require_ok 'Spore.Middleware.Auth.Bearer' then
 end
 local mw = require 'Spore.Middleware.Auth.Bearer'
 
-local req = require 'Spore.Request'.new({ spore = {} })
+local req = require 'Spore.Request'.new({ spore = { method = {}, params = {} } })
 is_table( req, "Spore.Request.new" )
 is_table( req.headers )
 equals( req.headers['authorization'], nil )

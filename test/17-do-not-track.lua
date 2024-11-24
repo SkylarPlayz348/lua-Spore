@@ -10,7 +10,7 @@ if not require_ok 'Spore.Middleware.DoNotTrack' then
 end
 local mw = require 'Spore.Middleware.DoNotTrack'
 
-local req = require 'Spore.Request'.new({})
+local req = require 'Spore.Request'.new({ spore = { method = {}, params = {} } })
 is_table( req, "Spore.Request.new" )
 is_table( req.headers )
 equals( req.headers['x-do-not-track'], nil )

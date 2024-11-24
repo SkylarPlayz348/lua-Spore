@@ -19,7 +19,7 @@ if not require_ok 'Spore.Middleware.Auth.OAuth' then
 end
 local mw = require 'Spore.Middleware.Auth.OAuth'
 
-local req = require 'Spore.Request'.new({ spore = { params = {} } })
+local req = require 'Spore.Request'.new({ spore = { method = {}, params = {} } })
 is_table( req, "Spore.Request.new" )
 is_table( req.headers )
 
@@ -51,6 +51,7 @@ req = require 'Spore.Request'.new({
     spore = {
         authentication = true,
         url_scheme = 'https',
+        caller = 'foo',
         params = {},
         method = {},
     }
@@ -79,6 +80,7 @@ req = require 'Spore.Request'.new({
     spore = {
         authentication = true,
         url_scheme = 'https',
+        caller = 'foo',
         params = {},
         method = {},
     }
@@ -106,6 +108,7 @@ req = require 'Spore.Request'.new({
     spore = {
         authentication = true,
         url_scheme = 'http',
+        caller = 'foo',
         params = {},
         method = {},
     }
@@ -132,6 +135,7 @@ req = require 'Spore.Request'.new({
     spore = {
         authentication = true,
         url_scheme = 'https',
+        caller = 'foo',
         params = {},
         method = {},
     }
@@ -157,6 +161,7 @@ req = require 'Spore.Request'.new({
     spore = {
         authentication = true,
         url_scheme = 'https',
+        caller = 'foo',
         params = {},
         method = {},
     }
@@ -183,8 +188,11 @@ req = require 'Spore.Request'.new({
         authentication = true,
         url_scheme = 'http',
         payload = 'c2&a4=2+q',
+        caller = 'foo',
         params = {},
-        method = {},
+        method = {
+            required_payload = true,
+        },
     }
 })
 req.headers['content-type'] = 'application/x-www-form-urlencoded'

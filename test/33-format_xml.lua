@@ -41,6 +41,11 @@ local payload = {
 }
 local env = {
     spore = {
+        caller = 'foo',
+        method = {
+            required_payload = true,
+        },
+        params = {},
         payload = payload
     },
 }

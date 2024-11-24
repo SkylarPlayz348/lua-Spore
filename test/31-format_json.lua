@@ -12,6 +12,11 @@ local mw = require 'Spore.Middleware.Format.JSON'
 
 local env = {
     spore = {
+        caller = 'foo',
+        method = {
+            required_payload = true,
+        },
+        params = {},
         payload = {
             lua = 'table',
         },

@@ -97,48 +97,6 @@ function m:_http_request (env)
     return response
 end
 
-local function validate (caller, method, params, payload)
-    if method.required_payload then
-        assert(payload, "payload is required for method " .. caller)
-    end
-    if payload then
-        assert(method.required_payload
-            or method.optional_payload
-            or method.payload, "payload is not expected for method " .. caller)
-    end
-
-    local required_params = method.required_params or {}
-    for i = 1, #required_params do
-        local v = required_params[i]
-        assert(params[v], v .. " is required for method " .. caller)
-    end
-
-    if not method.unattended_params then
-        local optional_params = method.optional_params or {}
-        for param in pairs(params) do
-            if not match(param, '^oauth_') then
-                local found = false
-                for i = 1, #required_params do
-                    if param == required_params[i] then
-                        found = true
-                        break
-                    end
-                end
-                if not found then
-                    for i = 1, #optional_params do
-                        if param == optional_params[i] then
-                            found = true
-                            break
-                        end
-                    end
-                end
-                assert(found, param .. " is not expected for method " .. caller)
-            end
-        end
-    end
-end
-m.validate = validate
-
 function m:_wrap (name, method, args, spore)
     args = args or {}
     local checktype = require'Spore'.checktype
@@ -161,9 +119,6 @@ function m:_wrap (name, method, args, spore)
             local v = method.payload[i]
             payload[v] = params[v]
         end
-    end
-    if require'Spore'.early_validate then
-        validate(name, method, params, payload)
     end
 
     local base_url = parse(method.base_url)

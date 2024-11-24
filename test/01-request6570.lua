@@ -13,13 +13,16 @@ local env = {
     SERVER_NAME     = 'services.org',
     SERVER_PORT     = 9999,
     spore = {
+        caller = 'foo',
         url_scheme = 'prot',
         params = {
             prm1 = 1,
             prm2 = "value2",
             prm3 = "Value Z",
         },
-        method = {},
+        method = {
+            unattended_params = true,
+        },
     },
 }
 local req = Request.new(env)

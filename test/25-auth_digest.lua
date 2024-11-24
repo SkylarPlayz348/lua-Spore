@@ -20,7 +20,7 @@ if not require_ok 'Spore.Middleware.Auth.Digest' then
 end
 local mw = require 'Spore.Middleware.Auth.Digest'
 
-local req = require 'Spore.Request'.new({ spore = { params = {} } })
+local req = require 'Spore.Request'.new({ spore = { method = {}, params = {} } })
 is_table( req, "Spore.Request.new" )
 is_table( req.headers )
 

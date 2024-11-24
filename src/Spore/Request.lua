@@ -3,6 +3,7 @@
 --
 
 local url = require'socket.url'.build
+local assert = assert
 local pairs = pairs
 local setmetatable = setmetatable
 local tostring = tostring
@@ -11,6 +12,7 @@ local byte = string.byte
 local format = string.format
 local gsub = string.gsub
 local lower = string.lower
+local match = string.match
 local tconcat = table.concat
 
 local _ENV = nil
@@ -19,7 +21,55 @@ local mt = {}
 
 m.redirect = false
 
+local function validate (spore)
+    local caller = spore.caller
+    local method = spore.method
+    local params = spore.params
+    local payload = spore.payload
+    if method.required_payload then
+        assert(payload, "payload is required for method " .. caller)
+    end
+    if payload then
+        assert(method.required_payload
+            or method.optional_payload
+            or method.payload, "payload is not expected for method " .. caller)
+    end
+
+    local required_params = method.required_params or {}
+    for i = 1, #required_params do
+        local v = required_params[i]
+        assert(params[v], v .. " is required for method " .. caller)
+    end
+
+    if not method.unattended_params then
+        local optional_params = method.optional_params or {}
+        for param in pairs(params) do
+            if not match(param, '^oauth_') then
+                local found = false
+                for i = 1, #required_params do
+                    if param == required_params[i] then
+                        found = true
+                        break
+                    end
+                end
+                if not found then
+                    for i = 1, #optional_params do
+                        if param == optional_params[i] then
+                            found = true
+                            break
+                        end
+                    end
+                end
+                assert(found, param .. " is not expected for method " .. caller)
+            end
+        end
+    end
+end
+
 function m.new (env)
+    if require'Spore'.early_validate then
+        validate(env.spore)
+    end
     local obj = {
         env = env,
         redirect = m.redirect,
@@ -64,7 +114,7 @@ function mt:finalize ()
     local spore = env.spore
     local payload = spore.method.payload or {}
     if not require'Spore'.early_validate then
-        require'Spore.Core'.validate(spore.caller, spore.method, spore.params, spore.payload)
+        validate(spore)
     end
     local path_info = env.PATH_INFO
     local query_string = env.QUERY_STRING

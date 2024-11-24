@@ -10,7 +10,7 @@ if not require_ok 'Spore.Middleware.Runtime' then
 end
 local mw = require 'Spore.Middleware.Runtime'
 
-local req = require 'Spore.Request'.new({})
+local req = require 'Spore.Request'.new({ spore = { method = {}, params = {} } })
 is_table( req, "Spore.Request.new" )
 
 local cb = mw.call( {}, req )
