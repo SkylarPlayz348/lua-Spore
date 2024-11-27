@@ -32,7 +32,7 @@ local function convert (gdoc)
         name = gdoc.title,
         version = gdoc.version,
         description = gdoc.description,
-        base_url = 'https://www.googleapis.com' .. gdoc.basePath,
+        base_url = 'https://www.googleapis.com' .. (gdoc.servicePath or gdoc.basePath),
         methods = {},
         meta = meta,
     }
