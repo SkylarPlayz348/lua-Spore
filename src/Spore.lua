@@ -13,6 +13,8 @@ local tostring = tostring
 local type = type
 local unpack = table.unpack or unpack
 local stderr = io.stderr
+local gsub = string.gsub
+local match = string.match
 local core = require'Spore.Core'
 local slurp = require'Spore.Protocols'.slurp
 
@@ -55,7 +57,7 @@ local function validate (caller, method, params, payload)
     if not method.unattended_params then
         local optional_params = method.optional_params or {}
         for param in pairs(params) do
-            if not param:match'^oauth_' then
+            if not match(param, '^oauth_') then
                 local found = false
                 for i = 1, #required_params do
                     if param == required_params[i] then
@@ -107,7 +109,7 @@ local function wrap (self, name, method, args)
     local base_url = parse(method.base_url)
     local path_url = parse(method.path) or {}
     local path_info = (base_url.path or '') .. (path_url.path or '')
-    path_info = path_info:gsub('//', '/')
+    path_info = gsub(path_info, '//', '/')
 
     local env = {
         REQUEST_METHOD  = method.method,

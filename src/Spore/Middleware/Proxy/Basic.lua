@@ -7,12 +7,13 @@ local parse = require'socket.url'.parse
 local url = require'socket.url'.build
 local assert = assert
 local getenv = os.getenv
+local upper = string.upper
 
 local _ENV = nil
 local m = {}
 
 local function _env_proxy (scheme)
-    local name = scheme:upper() .. '_PROXY'
+    local name = upper(scheme) .. '_PROXY'
     local v = getenv(name)
     assert(v, "no " .. name)
     local proxy = parse(v)

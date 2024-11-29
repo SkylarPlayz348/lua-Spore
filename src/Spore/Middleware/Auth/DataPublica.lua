@@ -11,6 +11,9 @@ local parse = require'socket.url'.parse
 local url = require'socket.url'.build
 local pairs = pairs
 local tostring = tostring
+local byte = string.byte
+local format = string.format
+local gsub = string.gsub
 local tconcat = table.concat
 local tsort = table.sort
 local request = require'Spore.Protocols'.request
@@ -20,7 +23,7 @@ local _ENV = nil
 local m = {}
 
 local function base16 (s)
-    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
 end
 
 local function digest (algo, s)

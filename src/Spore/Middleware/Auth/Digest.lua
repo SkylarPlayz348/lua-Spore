@@ -7,7 +7,10 @@ local parse = require'socket.url'.parse
 local url = require'socket.url'.build
 local error = error
 local time = os.time
+local byte = string.byte
 local format = string.format
+local gmatch = string.gmatch
+local gsub = string.gsub
 local request = require'Spore.Protocols'.request
 
 local _ENV = nil
@@ -16,7 +19,7 @@ local m = {}
 --  see RFC-2617
 
 local function base16 (s)
-    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
 end
 
 local function digest (algo, s)
@@ -79,11 +82,11 @@ function m:call (req)
 
         return  function (res)
             if res.status == 401 and res.headers['www-authenticate'] then
-                for k, v in res.headers['www-authenticate']:gmatch'(%w+)="([^"]*)"' do
+                for k, v in gmatch(res.headers['www-authenticate'], '(%w+)="([^"]*)"') do
                     self[k] = v
                 end
                 if self.qop then
-                    for v in self.qop:gmatch'([%w%-]+)[,;]?' do
+                    for v in gmatch(self.qop, '([%w%-]+)[,;]?') do
                         self.qop = v
                         if v == 'auth' then
                             break

@@ -11,6 +11,11 @@ local openssl_digest = require'openssl.digest'.new
 local openssl_hmac = require'openssl.hmac'.new
 local pairs = pairs
 local tostring = tostring
+local byte = string.byte
+local format = string.format
+local gsub = string.gsub
+local lower = string.lower
+local match = string.match
 local tconcat = table.concat
 local tsort = table.sort
 local date = os.date
@@ -21,7 +26,7 @@ local _ENV = nil
 local m = {}
 
 local function base16 (s)
-    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
 end
 
 local function digest (algo, s)
@@ -41,7 +46,7 @@ function m:call (req)
     local function get_canonical_headers ()
         local headers_amz = {}
         for k in pairs(req.headers) do
-            if k:match'^x%-amz%-' then
+            if match(k, '^x%-amz%-') then
                 headers_amz[#headers_amz+1] = k
             end
         end
@@ -83,8 +88,8 @@ function m:call (req)
 
         for k, v in pairs(spore.params) do
             k = tostring(k)
-            if k:match'^x%-amz%-' then
-                req.headers[k:lower()] = tostring(v)
+            if match(k, '^x%-amz%-') then
+                req.headers[lower(k)] = tostring(v)
                 spore.params[k] = nil
             end
         end

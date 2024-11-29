@@ -3,7 +3,7 @@
 --
 
 local type = type
-
+local match = string.match
 
 local _ENV = nil
 local m = {}
@@ -14,7 +14,7 @@ function m:call (req)
         local r
         local cond, func = self[i], self[i+1]
         if type(cond) == 'string' then
-            r = req.url:match(cond)
+            r = match(req.url, cond)
         else
             r = cond(req)
         end

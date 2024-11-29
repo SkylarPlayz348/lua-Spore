@@ -7,6 +7,7 @@ local decode = require'json'.decode
 local error = error
 local pairs = pairs
 local type = type
+local gsub = string.gsub
 local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
@@ -42,7 +43,7 @@ local function convert (gdoc)
                 populate(resource)
             else
                 for _, meth in pairs(resource.methods) do
-                    local methname = meth.id:gsub('%w+%.', '', 1):gsub('%.', '_')
+                    local methname = gsub(gsub(meth.id, '%w+%.', '', 1), '%.', '_')
                     local required_params
                     local optional_params = { 'alt', 'fields', 'key', 'prettyPrint', 'userIp' }
                     for pname, param in pairs(meth.parameters or {}) do
@@ -56,7 +57,7 @@ local function convert (gdoc)
                         end
                     end
                     spore.methods[methname] = {
-                        path = meth.path:gsub('{([%w_]+)}', ':%1'),
+                        path = gsub(meth.path, '{([%w_]+)}', ':%1'),
                         method = meth.httpMethod,
                         required_params = required_params,
                         optional_params = optional_params,

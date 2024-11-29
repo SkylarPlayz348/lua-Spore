@@ -17,6 +17,8 @@ local unpack = table.unpack or unpack
 local open = io.open
 local random = math.random
 local char = string.char
+local gsub = string.gsub
+local sub = string.sub
 local tconcat = table.concat
 
 if _VERSION < 'Lua 5.4' then
@@ -70,15 +72,14 @@ local function boundary (size)
     for _ = 1, 3 * size do
         t[#t+1] = random(256) - 1
     end
-    local b = base64(char(unpack(t))):gsub('%W', 'X')
-    return b
+    return (gsub(base64(char(unpack(t))), '%W', 'X'))
 end
 
 local function _form_data (data)
     local p = {}
     for k, v in pairs(data) do
-        if v:sub(1, 1) == '@' then
-            local fname = v:sub(2)
+        if sub(v, 1, 1) == '@' then
+            local fname = sub(v, 2)
             local content = slurp(fname)
             p[#p+1] = 'content-disposition: form-data; name="' .. k .. '"; filename="' .. fname ..'"\r\n'
                    .. 'content-type: application/octet-stream\r\n\r\n'

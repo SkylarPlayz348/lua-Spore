@@ -6,6 +6,7 @@
 local decode = require'json'.decode
 local pairs = pairs
 local tonumber = tonumber
+local gsub = string.gsub
 local upper = string.upper
 local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
@@ -18,7 +19,7 @@ m.spore = '1.0'
 
 local function convert_uri_template (uri)
     -- see RFC 6570
-    return uri:gsub('{([%w_]+)}', ':%1')
+    return (gsub(uri, '{([%w_]+)}', ':%1'))
 end
 
 local ops = {

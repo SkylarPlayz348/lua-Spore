@@ -3,6 +3,7 @@
 --
 
 local type = type
+local match = string.match
 local raises = require'Spore'.raises
 local dump = require'Spore.XML'.dump
 local parse = require'Spore.XML'.parse
@@ -22,7 +23,7 @@ function m:call (req)
     req.headers['accept'] = m['content-type']
     return  function (res)
                 local body = res.body
-                if type(body) == 'string' and body:match'%S' then
+                if type(body) == 'string' and match(body, '%S') then
                     local r, msg = parse(body, self)
                     if r then
                         res.body = r

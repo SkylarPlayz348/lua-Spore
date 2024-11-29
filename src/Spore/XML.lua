@@ -10,6 +10,9 @@ local ipairs = ipairs
 local pairs = pairs
 local tostring = tostring
 local type = type
+local gsub = string.gsub
+local match = string.match
+local rep = string.rep
 local parse = require'lxp.lom'.parse
 
 local _ENV = nil
@@ -17,12 +20,12 @@ local m = {}
 
 local function escape (val, attr)
     local str = tostring(val)
-    str = str:gsub('&', '&amp;')
-    str = str:gsub('<', '&lt;')
-    str = str:gsub('>', '&gt;')
+    str = gsub(str, '&', '&amp;')
+    str = gsub(str, '<', '&lt;')
+    str = gsub(str, '>', '&gt;')
     if attr then
-        str = str:gsub('"', '&quot;')
-        str = str:gsub("'", '&apos;')
+        str = gsub(str, '"', '&quot;')
+        str = gsub(str, "'", '&apos;')
     end
     return str
 end
@@ -31,7 +34,7 @@ local function element (name, t, options, level)
     local indent = options.indent
     local r = ''
     if indent then
-        r = r .. indent:rep(level)
+        r = r .. rep(indent, level)
     end
     r = r .. '<' .. name
     local h = {}
@@ -81,7 +84,7 @@ local function element (name, t, options, level)
             end
         end
         if indent and not first then
-            r = r .. indent:rep(level)
+            r = r .. rep(indent, level)
         end
     else
         r = r .. escape(t)
@@ -111,7 +114,7 @@ local function simplify (doc, options)
     for i = 1, #doc do
         local v = doc[i]
         if type(v) == 'string' then
-            if not v:match '^%s+' then
+            if not match(v, '^%s+') then
                 t[#t+1] = v
             end
         else

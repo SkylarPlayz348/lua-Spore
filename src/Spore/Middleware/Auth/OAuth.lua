@@ -10,6 +10,11 @@ local pairs = pairs
 local tostring = tostring
 local random = math.random
 local time = os.time
+local byte = string.byte
+local format = string.format
+local gmatch = string.gmatch
+local gsub = string.gsub
+local upper = string.upper
 local tconcat = table.concat
 local tsort = table.sort
 local escape = require 'Spore.Request'.escape
@@ -25,7 +30,7 @@ local m = {}
 --]]
 
 local function base16 (s)
-    return s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)
+    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
 end
 
 local function hmac (algo, s, key)
@@ -49,7 +54,7 @@ function m:call (req)
         local query_keys, query_vals = {}, {}
         local query_string = env.QUERY_STRING
         if query_string then
-            for k, v in query_string:gmatch '([^=]+)=([^&]*)&?' do
+            for k, v in gmatch(query_string, '([^=]+)=([^&]*)&?') do
                 query_keys[#query_keys+1] = k
                 query_vals[k] = v
             end
@@ -58,7 +63,7 @@ function m:call (req)
         if payload then
             local ct = req.headers['content-type']
             if not ct or ct == 'application/x-www-form-urlencoded' then
-                for k, v in payload:gmatch '([^=&]+)=?([^&]*)&?' do
+                for k, v in gmatch(payload, '([^=&]+)=?([^&]*)&?') do
                     query_keys[#query_keys+1] = k
                     query_vals[k] = v:gsub('+', '%%20')
                 end
@@ -93,7 +98,7 @@ function m:call (req)
         end
         local normalized = tconcat(params, '&')
 
-        return req.method:upper() .. '&' .. escape(base_url) .. '&' .. escape(normalized)
+        return upper(req.method) .. '&' .. escape(base_url) .. '&' .. escape(normalized)
     end  -- base_string
 
     if spore.authentication

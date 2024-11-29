@@ -10,6 +10,7 @@ local require = require
 local byte = string.byte
 local format = string.format
 local gsub = string.gsub
+local lower = string.lower
 local tconcat = table.concat
 
 local _ENV = nil
@@ -32,26 +33,26 @@ end
 local function escape (s)
     -- see RFC 3986 & RFC 5849
     -- unreserved
-    return gsub(s, '[^-._~%w]', function(c)
+    return (gsub(s, '[^-._~%w]', function(c)
         return format('%%%02X', byte(c))
-    end)
+    end))
 end
 m.escape = escape
 
 local function escape_path (s)
     -- see RFC 3986
     -- unreserved + slash
-    return gsub(s, '[^-._~%w/]', function(c)
+    return (gsub(s, '[^-._~%w/]', function(c)
         return format('%%%02X', byte(c))
-    end)
+    end))
 end
 
 function mt:finalize (oauth)
     local function gsub2 (s, patt1, patt2, repl)
-        repl = repl:gsub('%%', '%%%%')
-        local r, n = s:gsub(patt1, repl)
+        repl = gsub(repl, '%%', '%%%%')
+        local r, n = gsub(s, patt1, repl)
         if n == 0 then
-            r, n = s:gsub(patt2, repl)
+            r, n = gsub(s, patt2, repl)
         end
         return r, n
     end -- gsub2
@@ -73,7 +74,7 @@ function mt:finalize (oauth)
     end
     local headers = {}
     for k, v in pairs(spore.headers or {}) do
-        headers[tostring(k):lower()] = tostring(v)
+        headers[lower(tostring(k))] = tostring(v)
     end
     local query = {}
     if query_string then

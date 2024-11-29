@@ -10,6 +10,7 @@
 local assert = assert
 local ipairs = ipairs
 local tonumber = tonumber
+local gsub = string.gsub
 local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
@@ -20,7 +21,7 @@ local m = {}
 
 local function convert_uri_template (uri)
     -- see RFC 6570
-    return uri:gsub('{([%w_]+)}', ':%1')
+    return (gsub(uri, '{([%w_]+)}', ':%1'))
 end
 
 local function convert (doc)

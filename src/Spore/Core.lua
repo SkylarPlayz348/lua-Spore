@@ -9,6 +9,7 @@ local select = select
 local type = type
 local resume = coroutine.resume
 local yield = coroutine.yield
+local match = string.match
 local Request = require'Spore.Request'.new
 local request = require'Spore.Protocols'.request
 
@@ -16,7 +17,7 @@ local _ENV = nil
 local m = {}
 
 local function _enable_if (self, cond, mw, args)
-    if not mw:match'^Spore%.Middleware%.' then
+    if not match(mw, '^Spore%.Middleware%.') then
         mw = 'Spore.Middleware.' .. mw
     end
     local _m = require(mw)
