@@ -40,7 +40,7 @@ local content = slurp(url)
 print(encode(convert(decode(content), tag)))
 
 --
--- Copyright (c) 2016 Francois Perrad
+-- Copyright (c) 2016-2024 Francois Perrad
 --
 -- This program is licensed under the terms of the MIT/X11 license,
 -- like Lua itself.
