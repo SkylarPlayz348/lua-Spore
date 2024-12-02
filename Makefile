@@ -53,6 +53,7 @@ install:
 	$(INSTALL) -m 644 -D src/Spore/Middleware/Auth/DataPublica.lua  $(LIBDIR)/Spore/Middleware/Auth/DataPublica.lua
 	$(INSTALL) -m 644 -D src/Spore/Middleware/Auth/Digest.lua       $(LIBDIR)/Spore/Middleware/Auth/Digest.lua
 	$(INSTALL) -m 644 -D src/Spore/Middleware/Auth/OAuth.lua        $(LIBDIR)/Spore/Middleware/Auth/OAuth.lua
+	$(INSTALL) -m 644 -D src/Spore/Middleware/Cookie/Session.lua    $(LIBDIR)/Spore/Middleware/Cookie/Session.lua
 	$(INSTALL) -m 644 -D src/Spore/Middleware/Format/JSON.lua       $(LIBDIR)/Spore/Middleware/Format/JSON.lua
 	$(INSTALL) -m 644 -D src/Spore/Middleware/Format/XML.lua        $(LIBDIR)/Spore/Middleware/Format/XML.lua
 	$(INSTALL) -m 644 -D src/Spore/Middleware/Format/YAML.lua       $(LIBDIR)/Spore/Middleware/Format/YAML.lua

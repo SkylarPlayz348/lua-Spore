@@ -117,6 +117,15 @@ client:enable('Auth.OAuth', {
 })
 ```
 
+## Spore.Middleware.Cookie.Session
+
+This middleware stores cookies received with the header `set-cookies`,
+and send back them with the header `cookie`.
+
+```lua
+client:enable 'Cookie.Session'
+```
+
 ## Spore.Middleware.Format.JSON
 
 This middleware encodes the parameter `payload`
