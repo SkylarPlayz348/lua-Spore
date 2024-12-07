@@ -3,7 +3,8 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
-local decode = require'json'.decode
+local decode = require'dkjson'.decode
+local assert = assert
 local pairs = pairs
 local tonumber = tonumber
 local gsub = string.gsub
@@ -283,8 +284,9 @@ function m.new_from_swagger (api, opts, tag)
     checktype('new_from_swagger', 1, api, 'string')
     checktype('new_from_swagger', 2, opts, 'table')
     checktype('new_from_swagger', 3, tag or '', 'string')
-    local content = slurp(api)
-    return new_from_lua(convert(decode(content), tag), opts)
+    local doc, _, msg = decode(slurp(api))
+    assert(doc, msg)
+    return new_from_lua(convert(doc, tag), opts)
 end
 
 return m

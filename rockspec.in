@@ -22,10 +22,9 @@ description = {
 }
 dependencies = {
     'lua >= 5.1',
+    'dkjson >= 2.5',
     'luasocket >= 2.0.2',
 --    'luasec >= 0.4',            -- libssl-dev
-    'lpeg == 1.0.2',
-    'luajson >= 1.3',
 --    'luaexpat >= 1.1.0',        -- libexpat1-dev
 --    'lyaml >= 5',               -- libyaml-dev
 --    'lualogging >= 1.1.4',

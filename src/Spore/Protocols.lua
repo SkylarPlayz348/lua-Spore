@@ -3,7 +3,7 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
-local encode = require'json'.encode
+local encode = require'dkjson'.encode
 local ltn12 = require'ltn12'            -- luasocket
 local base64 = require'mime'.b64        -- luasocket
 local parse = require'socket.url'.parse -- luasocket

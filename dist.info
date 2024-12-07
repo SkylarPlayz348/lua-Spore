@@ -9,7 +9,7 @@ url = "https://fperrad.frama.io/lua-Spore/"
 maintainer = "Francois Perrad"
 
 depends = {
+    "dkjson >= 2.5",
     "lua ~> 5.1",
     "luasocket >= 2.0.2",
-    "luajson >= 1.1",
 }

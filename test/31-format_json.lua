@@ -51,11 +51,10 @@ resp.body = [[
 env.spore.errors = io.tmpfile()
 local r, ex = pcall(cb, resp)
 falsy( r )
-matches( ex.reason, "unexpected character", "Invalid JSON data" )
+matches( ex.reason, "no valid JSON", "Invalid JSON data" )
 env.spore.errors:seek'set'
 local msg = env.spore.errors:read '*l'
-matches( msg, "unexpected character", "Invalid JSON data" )
-local _ = env.spore.errors:read '*l'
+matches( msg, "no valid JSON", "Invalid JSON data" )
 
 msg = env.spore.errors:read '*a'
 equals( msg, resp.body .. "\n")

@@ -25,7 +25,7 @@ end
 local slurp = require'Spore.Protocols'.slurp
 local convert = require'Spore.RAML'.convert
 local load = require'lyaml'.load
-local encode = require'json'.encode
+local encode = require'dkjson'.encode
 
 local content = slurp(url)
 print(encode(convert(load(content))))

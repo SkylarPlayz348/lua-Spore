@@ -2,9 +2,8 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local decode = require'json'.decode
-local encode = require'json'.encode
-local pcall = pcall
+local decode = require'dkjson'.decode
+local encode = require'dkjson'.encode
 local type = type
 local match = string.match
 local raises = require'Spore'.raises
@@ -26,10 +25,10 @@ function m:call (req)
     return  function (res)
                 local body = res.body
                 if type(body) == 'string' and match(body, '%S') then
-                    local r, msg = pcall(function ()
-                        res.body = decode(body)
-                    end)
-                    if not r then
+                    local r, _, msg = decode(body)
+                    if r then
+                        res.body = r
+                    else
                         if spore.errors then
                             spore.errors:write(msg, "\n")
                             spore.errors:write(body, "\n")

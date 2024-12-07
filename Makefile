@@ -129,11 +129,10 @@ rock:
 bed:
 	hererocks bed $(BED_OPTS) --no-readline --luarocks latest --verbose
 	bed/bin/luarocks install lua-testassertion
-	bed/bin/luarocks install lpeg 1.0.2
+	bed/bin/luarocks install dkjson
 	bed/bin/luarocks install luasocket
 	bed/bin/luarocks install luasec
 	bed/bin/luarocks install luaexpat
-	bed/bin/luarocks install luajson
 	bed/bin/luarocks install lualogging
 	bed/bin/luarocks install luaossl
 	bed/bin/luarocks install lyaml

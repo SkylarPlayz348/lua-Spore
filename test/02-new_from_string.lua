@@ -13,7 +13,7 @@ error_matches( [[Spore.new_from_string('', '', true)]],
         "bad argument #3 to new_from_string %(string expected, got boolean%)" )
 
 error_matches( [[Spore.new_from_string('{ BAD }')]],
-        "unexpected character", "Invalid JSON data" )
+        "no valid JSON", "Invalid JSON data" )
 
 error_matches( [[Spore.new_from_string('{ }', '{ }')]],
         "no method in spec" )

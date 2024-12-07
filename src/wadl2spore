@@ -10,7 +10,7 @@ end
 
 local slurp = require'Spore.Protocols'.slurp
 local convert = require'Spore.WADL'.convert
-local encode = require'json'.encode
+local encode = require'dkjson'.encode
 
 local content = slurp(arg[1])
 print(encode(convert(content)))

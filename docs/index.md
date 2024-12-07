@@ -34,7 +34,7 @@ lua-Spore is available via LuaRocks:
 luarocks install lua-spore
 ```
 
-or manually (LuaSocket and LuaJSON required), with:
+or manually (LuaSocket and dkjson required), with:
 
 ```sh
 make install

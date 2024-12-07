@@ -3,7 +3,8 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
-local decode = require'json'.decode
+local decode = require'dkjson'.decode
+local assert = assert
 local error = error
 local pairs = pairs
 local type = type
@@ -80,8 +81,9 @@ function m.new_from_discovery (api, opts)
     opts = opts or {}
     checktype('new_from_discovery', 2, opts, 'table')
     if type(api) == 'string' then
-        local content = slurp(api)
-        return new_from_lua(convert(decode(content)), opts)
+        local gdoc, _, msg = decode(slurp(api))
+        assert(gdoc, msg)
+        return new_from_lua(convert(gdoc), opts)
     end
     if type(api) == 'table' then
         local discovery = new_from_lua {

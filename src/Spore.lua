@@ -2,7 +2,7 @@
 --
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
-local decode = require'json'.decode
+local decode = require'dkjson'.decode
 local parse = require'socket.url'.parse
 local assert = assert
 local error = error
@@ -232,7 +232,8 @@ local function new_from_string (...)
 
     local obj = new()
     for i = 1, nb do
-        local spec = decode(args[i])
+        local spec, _, msg = decode(args[i])
+        assert(spec, msg)
         populate(obj, spec, opts)
     end
     return obj
