@@ -129,10 +129,6 @@ client:enable_if(function (req)
 
 Removes all middlewares.
 
-#### http_request( env )
-
-Never directly called.
-
 ## Global Variables
 
 These variables allow to do some configuration.

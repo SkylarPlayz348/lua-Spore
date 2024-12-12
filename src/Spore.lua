@@ -8,13 +8,9 @@ local assert = assert
 local error = error
 local pairs = pairs
 local setmetatable = setmetatable
-local tonumber = tonumber
 local tostring = tostring
 local type = type
 local unpack = table.unpack or unpack
-local stderr = io.stderr
-local gsub = string.gsub
-local match = string.match
 local core = require'Spore.Core'
 local slurp = require'Spore.Protocols'.slurp
 
@@ -22,8 +18,6 @@ local _ENV = nil
 local m = {}
 
 m.early_validate = true
-
-local version = '0.3.4'
 
 local function raises (response, reason)
     local ex = { response = response, reason = reason }
@@ -37,131 +31,6 @@ local function checktype (caller, narg, arg, tname)
           .. caller .. " (" .. tname .. " expected, got " .. type(arg) .. ")")
 end
 m.checktype = checktype
-
-local function validate (caller, method, params, payload)
-    if method.required_payload then
-        assert(payload, "payload is required for method " .. caller)
-    end
-    if payload then
-        assert(method.required_payload
-            or method.optional_payload
-            or method.payload, "payload is not expected for method " .. caller)
-    end
-
-    local required_params = method.required_params or {}
-    for i = 1, #required_params do
-        local v = required_params[i]
-        assert(params[v], v .. " is required for method " .. caller)
-    end
-
-    if not method.unattended_params then
-        local optional_params = method.optional_params or {}
-        for param in pairs(params) do
-            if not match(param, '^oauth_') then
-                local found = false
-                for i = 1, #required_params do
-                    if param == required_params[i] then
-                        found = true
-                        break
-                    end
-                end
-                if not found then
-                    for i = 1, #optional_params do
-                        if param == optional_params[i] then
-                            found = true
-                            break
-                        end
-                    end
-                end
-                assert(found, param .. " is not expected for method " .. caller)
-            end
-        end
-    end
-end
-m.validate = validate
-
-local function wrap (self, name, method, args)
-    args = args or {}
-    checktype(name, 2, args, 'table')
-    local params = {}
-    for k, v in pairs(args) do
-        if type(k) == 'number' then
-            v = tostring(v)
-            params[v] = v
-        else
-            params[tostring(k)] = v
-        end
-    end
-    local payload = params.spore_payload or params.payload
-    params.spore_payload = nil
-    params.payload = nil
-    if method.payload then
-        payload = {}
-        for i = 1, #method.payload do
-            local v = method.payload[i]
-            payload[v] = params[v]
-        end
-    end
-    if m.early_validate then
-        validate(name, method, params, payload)
-    end
-
-    local base_url = parse(method.base_url)
-    local path_url = parse(method.path) or {}
-    local path_info = (base_url.path or '') .. (path_url.path or '')
-    path_info = gsub(path_info, '//', '/')
-
-    local env = {
-        REQUEST_METHOD  = method.method,
-        SERVER_NAME     = base_url.host,
-        SERVER_PORT     = base_url.port,
-        PATH_INFO       = path_info,
-        REQUEST_URI     = '',
-        QUERY_STRING    = path_url.query,
-        HTTP_USER_AGENT = 'lua-Spore v' .. version,
-        spore = {
-            caller          = name,
-            method          = method,
-            expected        = method.expected_status,
-            authentication  = method.authentication,
-            params          = params,
-            form_data       = method['form-data'],
-            headers         = method.headers,
-            payload         = payload,
-            errors          = m.errors or stderr,
-            debug           = m.debug,
-            url_scheme      = base_url.scheme,
-            format          = method.formats,
-        },
-        sporex = {},
-    }
-    if method.deprecated and m.debug then
-        m.debug:write(name, " is deprecated\n")
-    end
-    local response = self:http_request(env)
-
-    local expected_status = method.expected_status
-    if expected_status then
-        local status = response.status
-        local found = false
-        for i = 1, #expected_status do
-            if status == tonumber(expected_status[i]) then
-                found = true
-                break
-            end
-        end
-        if not found then
-            local spore = env.spore
-            if spore.errors then
-                local req = response.request
-                spore.errors:write(req.method, " ", req.url, "\n")
-                spore.errors:write(status, "\n")
-            end
-            raises(response, tostring(status) .. ' not expected')
-        end
-    end
-    return response
-end
 
 local function new ()
     local obj = {
@@ -201,7 +70,7 @@ local function populate (obj, spec, opts)
             assert(not v.payload, "payload and required_payload|optional_payload are exclusive")
         end
         obj[k] =  function (self, args)
-                      return wrap(self, k, v, args)
+                      return self:_wrap(k, v, args, m)
                   end
     end
 end
@@ -259,7 +128,7 @@ end
 m.new_from_spec = new_from_spec
 
 m._NAME = ...
-m._VERSION = version
+m._VERSION = '0.3.4'
 m._DESCRIPTION = "lua-Spore : a generic ReST client"
 m._COPYRIGHT = "Copyright (c) 2010-2024 Francois Perrad"
 return m
