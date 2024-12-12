@@ -47,7 +47,7 @@ local function escape_path (s)
     end))
 end
 
-function mt:finalize (oauth)
+function mt:finalize ()
     local function gsub2 (s, patt1, patt2, repl)
         repl = gsub(repl, '%%', '%%%%')
         local r, n = gsub(s, patt1, repl)

@@ -6,7 +6,7 @@ if not pcall(require, 'lxp.lom') then
     skip_all 'no xml'
 end
 
-plan(23)
+plan(24)
 
 local xml = require 'Spore.XML'
 local options = { indent = '  ' }
@@ -160,3 +160,6 @@ contains( res, [[
   </elt>
 ]] )
 matches( res, "</elt>\n</root>\n$" )
+
+res = xml.dump({}, options)
+equals( res, '' )

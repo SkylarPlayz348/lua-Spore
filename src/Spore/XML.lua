@@ -7,6 +7,7 @@
 --
 
 local ipairs = ipairs
+local next = next
 local pairs = pairs
 local tostring = tostring
 local type = type
@@ -97,9 +98,8 @@ local function element (name, t, options, level)
 end
 
 function m.dump (t, options)
-    for k, v in pairs(t) do
-        return element(k, v, options or {}, 0)
-    end
+    local k, v = next(t)
+    return k and element(k, v, options or {}, 0) or ''
 end
 
 local function simplify (doc, options)
