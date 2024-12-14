@@ -9,6 +9,7 @@ local error = error
 local pairs = pairs
 local type = type
 local gsub = string.gsub
+local Spore = require'Spore'
 local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
@@ -81,7 +82,7 @@ function m.new_from_discovery (api, opts)
     opts = opts or {}
     checktype('new_from_discovery', 2, opts, 'table')
     if type(api) == 'string' then
-        local gdoc, _, msg = decode(slurp(api))
+        local gdoc, _, msg = decode(slurp(api, Spore.debug))
         assert(gdoc, msg)
         return new_from_lua(convert(gdoc), opts)
     end

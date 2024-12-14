@@ -10,6 +10,7 @@ local gmatch = string.gmatch
 local gsub = string.gsub
 local sub = string.sub
 local upper = string.upper
+local Spore = require'Spore'
 local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
@@ -131,7 +132,7 @@ function m.new_from_raml (api, opts)
     opts = opts or {}
     checktype('new_from_open_api', 1, api, 'string')
     checktype('new_from_open_api', 2, opts, 'table')
-    local content = slurp(api)
+    local content = slurp(api, Spore.debug)
     return new_from_lua(convert(load(content)), opts)
 end
 

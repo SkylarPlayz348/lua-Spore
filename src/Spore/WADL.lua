@@ -11,6 +11,7 @@ local assert = assert
 local ipairs = ipairs
 local tonumber = tonumber
 local gsub = string.gsub
+local Spore = require'Spore'
 local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
@@ -119,7 +120,7 @@ function m.new_from_wadl (name, opts)
     opts = opts or {}
     checktype('new_from_wadl', 1, name, 'string')
     checktype('new_from_wadl', 2, opts, 'table')
-    local content = slurp(name)
+    local content = slurp(name, Spore.debug)
     return new_from_lua(convert(content), opts)
 end
 

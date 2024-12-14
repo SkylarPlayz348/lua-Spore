@@ -120,7 +120,7 @@ local function new_from_spec (...)
             break
         end
         checktype('new_from_spec', i, arg, 'string')
-        t[#t+1] = slurp(arg)
+        t[#t+1] = slurp(arg, m.debug)
     end
     t[#t+1] = opts
     return new_from_string(unpack(t))

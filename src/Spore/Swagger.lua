@@ -9,6 +9,7 @@ local pairs = pairs
 local tonumber = tonumber
 local gsub = string.gsub
 local upper = string.upper
+local Spore = require'Spore'
 local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
@@ -284,7 +285,7 @@ function m.new_from_swagger (api, opts, tag)
     checktype('new_from_swagger', 1, api, 'string')
     checktype('new_from_swagger', 2, opts, 'table')
     checktype('new_from_swagger', 3, tag or '', 'string')
-    local doc, _, msg = decode(slurp(api))
+    local doc, _, msg = decode(slurp(api, Spore.debug))
     assert(doc, msg)
     return new_from_lua(convert(doc, tag), opts)
 end

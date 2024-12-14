@@ -10,7 +10,6 @@ local parse = require'socket.url'.parse -- luasocket
 local assert = assert
 local pairs = pairs
 local pcall = pcall
-local require = require
 local tostring = tostring
 local type = type
 local unpack = table.unpack or unpack
@@ -42,7 +41,7 @@ local protocol = {
 local _ENV = nil
 local m = {}
 
-local function slurp (name)
+local function slurp (name, debug_)
     local uri = parse(name)
     if not uri.scheme or uri.scheme == 'file' then
         local f, msg = open(uri.path)
@@ -55,7 +54,7 @@ local function slurp (name)
             env = {
                 spore = {
                     url_scheme = uri.scheme,
-                    debug = require'Spore'.debug,
+                    debug = debug_,
                 },
             },
             method = 'GET',
@@ -75,12 +74,12 @@ local function boundary (size)
     return (gsub(base64(char(unpack(t))), '%W', 'X'))
 end
 
-local function _form_data (data)
+local function _form_data (data, debug_)
     local p = {}
     for k, v in pairs(data) do
         if sub(v, 1, 1) == '@' then
             local fname = sub(v, 2)
-            local content = slurp(fname)
+            local content = slurp(fname, debug_)
             p[#p+1] = 'content-disposition: form-data; name="' .. k .. '"; filename="' .. fname ..'"\r\n'
                    .. 'content-type: application/octet-stream\r\n\r\n'
                    .. content
@@ -112,7 +111,7 @@ local function request (req)
 
     local form_data = spore.form_data
     if form_data then
-        local content, _boundary = _form_data(form_data)
+        local content, _boundary = _form_data(form_data, spore.debug)
         req.source = ltn12.source.string(content)
         req.headers['content-length'] = tostring(#content)
         req.headers['content-type'] = 'multipart/form-data; boundary=' .. _boundary
