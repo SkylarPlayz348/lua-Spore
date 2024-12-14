@@ -8,9 +8,11 @@ end
 
 plan(17)
 
-package.loaded['socket.http'] = {
-    request = function (req)
-        req.sink([[
+require 'Spore.Protocols'.request = function (req)
+    return {
+        status  = 200,
+        headers = {},
+        body    = [[
 <config logdir="/var/log/foo/" debugfile="/tmp/foo.debug">
   <server name="sahara" osname="solaris" osversion="2.6">
     <address>10.0.0.101</address>
@@ -23,11 +25,9 @@ package.loaded['socket.http'] = {
     <address>10.0.0.103</address>
     <address>10.0.1.103</address>
   </server>
-</config>
-]])
-        return req, 200, {}
-    end -- mock
-}
+</config>]],
+    }
+end  -- mock
 
 if not require_ok 'Spore.Middleware.Format.XML' then
     skip_rest "no Spore.Middleware.Format.XML"

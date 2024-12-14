@@ -4,9 +4,12 @@ require 'Test.Assertion'
 
 plan(5)
 
-package.loaded['socket.http'] = {
-    request = function (req) return req, 222, {} end -- mock
-}
+require 'Spore.Protocols'.request = function (req)
+    return {
+        status  = 222,
+        headers = {},
+    }
+end  -- mock
 
 if not require_ok 'Spore.Middleware.Redirection' then
     skip_rest "no Spore.Middleware.Redirection"

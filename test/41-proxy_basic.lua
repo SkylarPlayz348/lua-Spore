@@ -4,20 +4,22 @@ require 'Test.Assertion'
 
 plan(8)
 
-package.loaded['socket.http'] = {
-    request = function (req)
-        matches(req.url, "^http://proxy.myorg:8080/restapi/show", "proxy")
-        local host = req.headers['host']
-        equals( host, 'services.org', "host" )
-        local auth = req.headers['proxy-authorization']
-        is_string( auth, "proxy-authorization is set" )
-        equals( auth:sub(1, 6), "Basic ", "starts by 'Basic '" )
-        local unenc = require 'mime'.unb64(auth:sub(7))
-        equals( unenc, "john:s3kr3t", "john:s3kr3t" )
-        req.sink('dummy') -- body
-        return req, 200, {}
-    end -- mock
-}
+require 'Spore.Protocols'.request = function (req)
+    matches(req.url, "^http://proxy.myorg:8080/restapi/show", "proxy")
+    local host = req.headers['host']
+    equals( host, 'services.org', "host" )
+    local auth = req.headers['proxy-authorization']
+    is_string( auth, "proxy-authorization is set" )
+    equals( auth:sub(1, 6), "Basic ", "starts by 'Basic '" )
+    local unenc = require 'mime'.unb64(auth:sub(7))
+    equals( unenc, "john:s3kr3t", "john:s3kr3t" )
+    return {
+        request = req,
+        status  = 200,
+        headers = {},
+        body    = 'dummy',
+    }
+end -- mock
 
 local Spore = require 'Spore'
 

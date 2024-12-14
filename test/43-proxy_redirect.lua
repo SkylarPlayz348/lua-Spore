@@ -4,32 +4,38 @@ require 'Test.Assertion'
 
 plan(14)
 
-package.loaded['socket.http'] = {
-    request = function (req)
-        if req.url:match "^http://proxy.myorg:8080/restapi/show" then
-            matches(req.url, "^http://proxy.myorg:8080/restapi/show", "proxy initial")
-            local host = req.headers['host']
-            equals( host, 'services.org', "host initial" )
-            local auth = req.headers['proxy-authorization']
-            is_string( auth, "proxy-authorization is set" )
-            equals( auth:sub(1, 6), "Basic ", "starts by 'Basic '" )
-            local unenc = require 'mime'.unb64(auth:sub(7))
-            equals( unenc, "john:s3kr3t", "john:s3kr3t" )
-            return req, 301, { location = 'http://services.net/v2/rest/show' }
-        else
-            matches(req.url, "^http://proxy.myorg:8080/v2/rest/show", "proxy redirect")
-            local host = req.headers['host']
-            equals( host, 'services.net', "host redirect" )
-            local auth = req.headers['proxy-authorization']
-            is_string( auth, "proxy-authorization is set" )
-            equals( auth:sub(1, 6), "Basic ", "starts by 'Basic '" )
-            local unenc = require 'mime'.unb64(auth:sub(7))
-            equals( unenc, "john:s3kr3t", "john:s3kr3t" )
-            req.sink('dummy') -- body
-            return req, 200, {}
-        end
-    end -- mock
-}
+require 'Spore.Protocols'.request = function (req)
+    if req.url:match "^http://proxy.myorg:8080/restapi/show" then
+        matches(req.url, "^http://proxy.myorg:8080/restapi/show", "proxy initial")
+        local host = req.headers['host']
+        equals( host, 'services.org', "host initial" )
+        local auth = req.headers['proxy-authorization']
+        is_string( auth, "proxy-authorization is set" )
+        equals( auth:sub(1, 6), "Basic ", "starts by 'Basic '" )
+        local unenc = require 'mime'.unb64(auth:sub(7))
+        equals( unenc, "john:s3kr3t", "john:s3kr3t" )
+        return {
+            request = req,
+            status  = 301,
+            headers = { location = 'http://services.net/v2/rest/show' },
+        }
+    else
+        matches(req.url, "^http://proxy.myorg:8080/v2/rest/show", "proxy redirect")
+        local host = req.headers['host']
+        equals( host, 'services.net', "host redirect" )
+        local auth = req.headers['proxy-authorization']
+        is_string( auth, "proxy-authorization is set" )
+        equals( auth:sub(1, 6), "Basic ", "starts by 'Basic '" )
+        local unenc = require 'mime'.unb64(auth:sub(7))
+        equals( unenc, "john:s3kr3t", "john:s3kr3t" )
+        return {
+            request = req,
+            status  = 200,
+            headers = {},
+            body    = 'dummy',
+        }
+    end
+end -- mock
 
 local Spore = require 'Spore'
 

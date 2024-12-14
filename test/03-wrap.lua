@@ -8,6 +8,7 @@ local status = 200
 package.loaded['socket.http'] = {
     request = function (req) return req, status end -- mock
 }
+package.loaded['http.compat.socket'] = package.loaded['socket.http']
 
 local Spore = require 'Spore'
 

@@ -5,13 +5,14 @@ require 'Test.Assertion'
 plan(8)
 
 local i = 0
-package.loaded['socket.http'] = {
-    request = function (req)
-        i = i + 1
-        req.sink(tostring(i))
-        return req, 200, {}
-    end -- mock
-}
+require 'Spore.Protocols'.request = function (req)
+    i = i + 1
+    return {
+        status  = 200,
+        headers = {},
+        body    = tostring(i),
+    }
+end  -- mock
 
 local Spore = require 'Spore'
 

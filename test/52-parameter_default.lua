@@ -4,9 +4,12 @@ require 'Test.Assertion'
 
 plan(9)
 
-package.loaded['socket.http'] = {
-    request = function (req) return req, 200 end -- mock
-}
+require 'Spore.Protocols'.request = function (req)
+    return {
+        request = req,
+        status  = 200,
+    }
+end  -- mock
 
 if not require_ok 'Spore.Middleware.Parameter.Default' then
     skip_rest "no Spore.Middleware.Parameter.Default"
