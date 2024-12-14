@@ -34,7 +34,6 @@ install:
 	$(INSTALL) -m 755 -D src/swagger2spore                          $(BINDIR)/swagger2spore
 	$(INSTALL) -m 755 -D src/wadl2spore                             $(BINDIR)/wadl2spore
 	$(INSTALL) -m 644 -D src/Spore.lua                              $(LIBDIR)/Spore.lua
-	$(INSTALL) -m 644 -D src/Spore/Core.lua                         $(LIBDIR)/Spore/Core.lua
 	$(INSTALL) -m 644 -D src/Spore/GoogleDiscovery.lua              $(LIBDIR)/Spore/GoogleDiscovery.lua
 	$(INSTALL) -m 644 -D src/Spore/Protocols.lua                    $(LIBDIR)/Spore/Protocols.lua
 	$(INSTALL) -m 644 -D src/Spore/RAML.lua                         $(LIBDIR)/Spore/RAML.lua

@@ -7,7 +7,7 @@ require 'Test.Assertion'
 plan(13)
 
 local client = Spore.new_from_spec './test/api.json'
-equals( #client.middlewares, 0 )
+equals( #client._middlewares, 0 )
 
 error_matches( function () client:enable_if(true) end,
         "bad argument #2 to enable_if %(function expected, got boolean%)" )
@@ -38,12 +38,12 @@ error_matches( function () client:enable 'Dummy' end,
 package.loaded['Spore.Middleware.Dummy'] = { call = function () end }
 
 client:enable 'Dummy'
-equals( #client.middlewares, 1 )
-is_table( client.middlewares[1] )
+equals( #client._middlewares, 1 )
+is_table( client._middlewares[1] )
 
 client:enable_if(function (req) return true end, 'Dummy')
-equals( #client.middlewares, 2 )
+equals( #client._middlewares, 2 )
 
 client:reset_middlewares()
-equals( #client.middlewares, 0 )
+equals( #client._middlewares, 0 )
 

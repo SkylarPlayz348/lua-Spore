@@ -7,12 +7,20 @@ local parse = require'socket.url'.parse
 local assert = assert
 local error = error
 local pairs = pairs
+local require = require
 local setmetatable = setmetatable
+local tonumber = tonumber
 local tostring = tostring
 local type = type
 local unpack = table.unpack or unpack
-local core = require'Spore.Core'
+local resume = coroutine.resume
+local yield = coroutine.yield
+local stderr = io.stderr
+local gsub = string.gsub
+local match = string.match
+local request = require'Spore.Protocols'.request
 local slurp = require'Spore.Protocols'.slurp
+local Request = require'Spore.Request'.new
 
 local _ENV = nil
 local m = {}
@@ -32,11 +40,165 @@ local function checktype (caller, narg, arg, tname)
 end
 m.checktype = checktype
 
+local mt = {}
+
+local function _enable_if (self, cond, mw, args)
+    if not match(mw, '^Spore%.Middleware%.') then
+        mw = 'Spore.Middleware.' .. mw
+    end
+    local _m = require(mw)
+    assert(type(_m.call) == 'function', mw .. " without a function call")
+    local t = self._middlewares
+    t[#t+1] = {
+        cond = cond,
+        code = function (req)
+            local res = _m.call(args, req)
+            if type(res) == 'thread' then
+                yield()
+                res = select(2, resume(res))
+            end
+            return res
+        end,
+    }
+end
+
+function mt:enable_if (cond, mw, args)
+    checktype('enable_if', 2, cond, 'function')
+    checktype('enable_if', 3, mw, 'string')
+    args = args or {}
+    checktype('enable_if', 4, args, 'table')
+    _enable_if(self, cond, mw, args)
+end
+
+function mt:enable (mw, args)
+    checktype('enable', 2, mw, 'string')
+    args = args or {}
+    checktype('enable', 3, args, 'table')
+    _enable_if(self, function () return true end, mw, args)
+end
+
+function mt:reset_middlewares ()
+    self._middlewares = {}
+end
+
+function mt:_http_request (env)
+    local req = Request(env)
+    local callbacks = {}
+    local response
+    local middlewares = self._middlewares
+    for i = 1, #middlewares do
+        local mw = middlewares[i]
+        if mw.cond(req) then
+            local res = mw.code(req)
+            if type(res) == 'function' then
+                callbacks[#callbacks+1] = res
+            elseif type(res) == 'table' then
+                if res.status == 599 then
+                    return res
+                end
+                response = res
+                break
+            end
+        end
+    end
+
+    if response == nil then
+        req:finalize()
+        response = request(req)
+    end
+
+    for i = #callbacks, 1, -1 do
+        local cb = callbacks[i]
+        response = cb(response)
+    end
+
+    return response
+end
+
+function mt:_wrap (name, method, prms)
+    prms = prms or {}
+    checktype(name, 2, prms, 'table')
+    local params = {}
+    for k, v in pairs(prms) do
+        if type(k) == 'number' then
+            v = tostring(v)
+            params[v] = v
+        else
+            params[tostring(k)] = v
+        end
+    end
+    local payload = params.spore_payload or params.payload
+    params.spore_payload = nil
+    params.payload = nil
+    if method.payload then
+        payload = {}
+        for i = 1, #method.payload do
+            local v = method.payload[i]
+            payload[v] = params[v]
+        end
+    end
+
+    local base_url = parse(method.base_url)
+    local path_url = parse(method.path) or {}
+    local path_info = (base_url.path or '') .. (path_url.path or '')
+    path_info = gsub(path_info, '//', '/')
+
+    local env = {
+        REQUEST_METHOD  = method.method,
+        SERVER_NAME     = base_url.host,
+        SERVER_PORT     = base_url.port,
+        PATH_INFO       = path_info,
+        REQUEST_URI     = '',
+        QUERY_STRING    = path_url.query,
+        HTTP_USER_AGENT = 'lua-Spore',
+        spore = {
+            caller          = name,
+            method          = method,
+            expected        = method.expected_status,
+            authentication  = method.authentication,
+            params          = params,
+            form_data       = method['form-data'],
+            headers         = method.headers,
+            payload         = payload,
+            errors          = m.errors or stderr,
+            debug           = m.debug,
+            url_scheme      = base_url.scheme,
+            format          = method.formats,
+        },
+        sporex = {},
+    }
+    if method.deprecated and m.debug then
+        m.debug:write(name, " is deprecated\n")
+    end
+    local response = self:_http_request(env)
+
+    local expected_status = method.expected_status
+    if expected_status then
+        local status = response.status
+        local found = false
+        for i = 1, #expected_status do
+            if status == tonumber(expected_status[i]) then
+                found = true
+                break
+            end
+        end
+        if not found then
+            if m.errors then
+                local req = response.request
+                m.errors:write(req.method, " ", req.url, "\n")
+                m.errors:write(status, "\n")
+            end
+            raises(response, tostring(status) .. ' not expected')
+        end
+    end
+    return response
+end
+
 local function new ()
     local obj = {
-        middlewares = {}
+        _middlewares = {}
     }
-    return setmetatable(obj, { __index = core })
+    return setmetatable(obj, { __index = mt })
 end
 
 local function populate (obj, spec, opts)
@@ -69,8 +231,8 @@ local function populate (obj, spec, opts)
             assert(not v['form-data'], "payload and form-data are exclusive")
             assert(not v.payload, "payload and required_payload|optional_payload are exclusive")
         end
-        obj[k] =  function (self, args)
-                      return self:_wrap(k, v, args, m)
+        obj[k] =  function (self, prms)
+                      return self:_wrap(k, v, prms)
                   end
     end
 end

@@ -107,7 +107,7 @@ local r = client:get_user_info{ user = 'John' }
 
 ## Instance Methods
 
-These methods are inherited from `Spore.Core`
+These methods are inherited from `Spore`
 (so, do not use these name in API description).
 
 #### enable( middleware [, args] )

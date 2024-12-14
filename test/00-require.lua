@@ -2,7 +2,7 @@
 
 require 'Test.Assertion'
 
-plan(14)
+plan(12)
 
 if not require_ok 'Spore' then
     BAIL_OUT "no lib"
@@ -17,10 +17,6 @@ matches( m._COPYRIGHT, 'Perrad', "_COPYRIGHT" )
 matches( m._DESCRIPTION, 'ReST client', "_DESCRIPTION" )
 is_string( m._VERSION, "_VERSION" )
 matches( m._VERSION, '^%d%.%d%.%d$' )
-
-m = require 'Spore.Core'
-is_table( m, "Spore.Core" )
-equals( m, package.loaded['Spore.Core'] )
 
 m = require 'Spore.Protocols'
 is_table( m, "Spore.Protocols" )
