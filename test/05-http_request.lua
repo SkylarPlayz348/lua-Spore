@@ -2,7 +2,7 @@
 
 require 'Test.Assertion'
 
-plan(6)
+plan(8)
 
 local headers = {}
 require 'Spore.Protocols'.request = function (req)
@@ -27,35 +27,37 @@ client:enable 'UserAgent'
 res = client:get_info()
 equals( res.headers, headers, "with middleware" )
 
-package.loaded['Spore.Middleware.Dummy'] = {}
 local dummy_resp = { status = 200 }
-require 'Spore.Middleware.Dummy'.call = function (self, req)
-    return dummy_resp
-end
+package.loaded['Spore.Middleware.Dummy'] = {
+    call = function (self, req)
+        return dummy_resp
+    end,
+}
 
 client:reset_middlewares()
 client:enable 'Dummy'
 res = client:get_info()
-equals( res, dummy_resp )
+equals( res, dummy_resp, "with dummy middleware" )
 
 dummy_resp.status = 599
 res = client:get_info()
-equals( res, dummy_resp )
+equals( res, dummy_resp, "with dummy middleware" )
 
 local async_resp = { status = 201 }
-package.loaded['Spore.Middleware.Async'] = {}
-require('Spore.Middleware.Async').call = function(args, req)
-    local result
-    -- mock async task such as http request that runs this in callback
-    result = async_resp
-    coroutine.status(args.thread)
-    return coroutine.create(function() coroutine.yield(result) end)
-end
+package.loaded['Spore.Middleware.Async'] = {
+    call = function(self, req)
+        -- mock async task such as http request that runs this in callback
+        return coroutine.wrap(function() return coroutine.yield(async_resp) end)
+    end,
+}
 
 local co = coroutine.create(function()
     res = client:get_info()
-    equals( res.status, async_resp.status )
+    equals( res.status, async_resp.status, "in coro" )
 end)
+is_thread( co, "coro" )
+equals( coroutine.status(co), 'suspended' )
+
 client:reset_middlewares()
 client:enable('Async', {thread = co})
 while coroutine.status(co) ~= 'dead' do

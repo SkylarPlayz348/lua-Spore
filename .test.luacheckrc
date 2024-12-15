@@ -18,6 +18,7 @@ read_globals = {
     'is_nil',
     'is_string',
     'is_table',
+    'is_thread',
     'falsy',
     'truthy',
     'contains',
