@@ -127,12 +127,8 @@ local function request (req)
         req.headers['content-type'] = req.headers['content-type'] or 'application/x-www-form-urlencoded'
     end
 
-    if req.method == 'POST' then
-        if req.body then
-            req.headers['content-length'] = tostring(#req.body)
-        elseif not req.headers['content-length'] then
-            req.headers['content-length'] = '0'
-        end
+    if req.method == 'POST' and not req.headers['content-length'] then
+        req.headers['content-length'] = '0'
     end
 
     local t = {}
