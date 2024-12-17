@@ -10,7 +10,10 @@ local pairs = pairs
 local pcall = pcall
 local tonumber = tonumber
 local tostring = tostring
+local create = coroutine.create
+local yield = coroutine.yield
 local open = io.open
+local match = string.match
 local tconcat = table.concat
 
 local protocol, http_request, http_tls, openssl_context
@@ -132,6 +135,19 @@ else
             for k, v in headers:each() do
                 spore.debug:write(k, ": ", v, "\n")
             end
+        end
+
+        local ct = headers:get('content-type')
+        if ct and match(ct, '^text/event%-stream') then
+            return create(function ()
+                while true do
+                    local line = stream:get_body_until('\n\n', true)
+                    if line == '' then
+                        break
+                    end
+                    yield(line)
+                end
+            end)
         end
 
         local status = tonumber(headers:get(':status'))

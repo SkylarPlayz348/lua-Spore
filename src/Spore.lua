@@ -108,8 +108,10 @@ function mt:_http_request (env)
     end
 
     for i = #callbacks, 1, -1 do
-        local cb = callbacks[i]
-        response = cb(response)
+        if type(response) == 'table' then
+            local cb = callbacks[i]
+            response = cb(response)
+        end
     end
 
     return response
@@ -173,7 +175,7 @@ function mt:_wrap (name, method, prms)
     local response = self:_http_request(env)
 
     local expected_status = method.expected_status
-    if expected_status then
+    if expected_status and type(response) == 'table' then
         local status = response.status
         local found = false
         for i = 1, #expected_status do
