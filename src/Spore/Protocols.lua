@@ -8,23 +8,23 @@ local parse = require'socket.url'.parse -- luasocket
 local assert = assert
 local pairs = pairs
 local pcall = pcall
+local tonumber = tonumber
 local tostring = tostring
 local open = io.open
 local tconcat = table.concat
 
-local r, http, https
-r, http = pcall(require, 'http.compat.socket')  -- lua-http
-if not r then
-    http = nil
-    r, https = pcall(require, 'ssl.https')      -- luasec
-    if not r then
-        https = nil
-    end
+local protocol, http_request, http_tls, openssl_context
+if pcall(require, 'http.version') then                  -- lua-http
+    http_request = require'http.request'
+    http_tls = require'http.tls'
+    openssl_context = require'openssl.ssl.context'
+else
+    local r, https = pcall(require, 'ssl.https')        -- luasec
+    protocol = {
+        http  = require'socket.http',                   -- luasocket
+        https = r and https or nil,
+    }
 end
-local protocol = {
-    http    = http or require'socket.http',
-    https   = http or https,
-}
 
 local _ENV = nil
 local m = {}
@@ -54,41 +54,104 @@ local function slurp (name, debug_)
 end
 m.slurp = slurp
 
-local function request (req)
-    local spore = req.env.spore
-    local prot = protocol[spore.url_scheme]
-    assert(prot, "not protocol " .. spore.url_scheme)
+if protocol then
+    local function request (req)
+        local spore = req.env.spore
+        local prot = protocol[spore.url_scheme]
+        assert(prot, "not protocol " .. spore.url_scheme)
 
-    local body = spore.body
-    if body then
-        req.source = ltn12.source.string(body)
-    end
-
-    if req.method == 'POST' and not req.headers['content-length'] then
-        req.headers['content-length'] = '0'
-    end
-
-    local t = {}
-    req.sink = ltn12.sink.table(t)
-
-    if spore.debug then
-        spore.debug:write(req.method, " ", req.url, "\n")
-        for k, v in pairs(req.headers or {}) do
-            spore.debug:write(k, ": ", v, "\n")
+        local body = spore.body
+        if body then
+            req.source = ltn12.source.string(body)
         end
+
+        if req.method == 'POST' and not req.headers['content-length'] then
+            req.headers['content-length'] = '0'
+        end
+
+        local t = {}
+        req.sink = ltn12.sink.table(t)
+
+        if spore.debug then
+            spore.debug:write(req.method, " ", req.url, "\n")
+            for k, v in pairs(req.headers or {}) do
+                spore.debug:write(k, ": ", v, "\n")
+            end
+        end
+        local _, status, headers, line = prot.request(req)
+        assert(_, status)
+        if spore.debug then
+            spore.debug:write(line, "\n")
+        end
+        return {
+            request = req,
+            status = status,
+            headers = headers,
+            body = tconcat(t),
+        }
     end
-    local _, status, headers, line = prot.request(req)
-    if spore.debug then
-        spore.debug:write(line or status, "\n")
+    m.request = request
+else
+    local function request (sreq)
+        local env = sreq.env
+        local spore = env.spore
+        local req = http_request.new_from_uri(sreq.url)
+        req.env = env
+        req.follow_redirects = sreq.redirect
+        req.headers:upsert(':method', sreq.method)
+        for k, v in pairs(sreq.headers) do
+            if k == 'host' then
+                req.headers:upsert(':authority', v)
+            elseif k == 'user-agent' then
+                req.headers:upsert(k, v)
+            else
+                req.headers:append(k, v)
+            end
+        end
+
+        local body = spore.body
+        if body then
+            req:set_body(body)
+        end
+
+        if req.tls then
+            local ctx = http_tls.new_client_context()
+            ctx:setVerify(openssl_context.VERIFY_NONE)
+            req.ctx = ctx
+        end
+
+        if spore.debug then
+            spore.debug:write(req.headers:get(':method'), " ", req:to_uri(), "\n")
+            for k, v in req.headers:each() do
+                spore.debug:write(k, ": ", v, "\n")
+            end
+        end
+        local headers, stream = req:go()
+        assert(headers, stream)
+        if spore.debug then
+            for k, v in headers:each() do
+                spore.debug:write(k, ": ", v, "\n")
+            end
+        end
+
+        local status = tonumber(headers:get(':status'))
+        local h = {}
+        for k in headers:each() do
+            if k ~= ':status' and not h[k] then
+                h[k] = headers:get_comma_separated(k)
+            end
+        end
+        body = stream:get_body_as_string()
+        stream:shutdown()
+        return {
+            request = sreq,
+            status = status,
+            headers = h,
+            body = body,
+        }
     end
-    return {
-        request = req,
-        status = status,
-        headers = headers,
-        body = tconcat(t),
-    }
+    m.request = request
 end
-m.request = request
 
 return m
 --
