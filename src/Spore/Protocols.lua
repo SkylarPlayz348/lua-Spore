@@ -3,26 +3,14 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore>
 --
 
-local encode = require'dkjson'.encode
 local ltn12 = require'ltn12'            -- luasocket
-local base64 = require'mime'.b64        -- luasocket
 local parse = require'socket.url'.parse -- luasocket
 local assert = assert
 local pairs = pairs
 local pcall = pcall
 local tostring = tostring
-local type = type
-local unpack = table.unpack or unpack
 local open = io.open
-local random = math.random
-local char = string.char
-local gsub = string.gsub
-local sub = string.sub
 local tconcat = table.concat
-
-if _VERSION < 'Lua 5.4' then
-    math.randomseed(os.time())
-end
 
 local r, http, https
 r, http = pcall(require, 'http.compat.socket')  -- lua-http
@@ -66,65 +54,14 @@ local function slurp (name, debug_)
 end
 m.slurp = slurp
 
-local function boundary (size)
-    local t = {}
-    for _ = 1, 3 * size do
-        t[#t+1] = random(256) - 1
-    end
-    return (gsub(base64(char(unpack(t))), '%W', 'X'))
-end
-
-local function _form_data (data, debug_)
-    local p = {}
-    for k, v in pairs(data) do
-        if sub(v, 1, 1) == '@' then
-            local fname = sub(v, 2)
-            local content = slurp(fname, debug_)
-            p[#p+1] = 'content-disposition: form-data; name="' .. k .. '"; filename="' .. fname ..'"\r\n'
-                   .. 'content-type: application/octet-stream\r\n\r\n'
-                   .. content
-        else
-            p[#p+1] = 'content-disposition: form-data; name="' .. k .. '"\r\n\r\n' .. v
-        end
-    end
-
-    local b = boundary(10)
-    local t = {}
-    for i = 1, #p do
-        t[#t+1] = '--'
-        t[#t+1] = b
-        t[#t+1] = '\r\n'
-        t[#t+1] = p[i]
-        t[#t+1] = '\r\n'
-    end
-    t[#t+1] = '--'
-    t[#t+1] = b
-    t[#t+1] = '--'
-    t[#t+1] = '\r\n'
-    return tconcat(t), b
-end
-
 local function request (req)
     local spore = req.env.spore
     local prot = protocol[spore.url_scheme]
     assert(prot, "not protocol " .. spore.url_scheme)
 
-    local form_data = spore.form_data
-    if form_data then
-        local content, _boundary = _form_data(form_data, spore.debug)
-        req.source = ltn12.source.string(content)
-        req.headers['content-length'] = tostring(#content)
-        req.headers['content-type'] = 'multipart/form-data; boundary=' .. _boundary
-    end
-
-    local payload = spore.payload
-    if payload then
-        if type(payload) == 'table' then
-            payload = encode(payload)
-        end
-        req.source = ltn12.source.string(payload)
-        req.headers['content-length'] = tostring(#payload)
-        req.headers['content-type'] = req.headers['content-type'] or 'application/x-www-form-urlencoded'
+    local body = spore.body
+    if body then
+        req.source = ltn12.source.string(body)
     end
 
     if req.method == 'POST' and not req.headers['content-length'] then

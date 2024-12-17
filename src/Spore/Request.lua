@@ -2,18 +2,29 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local base64 = require'mime'.b64        -- luasocket
 local url = require'socket.url'.build
 local assert = assert
+local next = next
 local pairs = pairs
+local require = require
 local setmetatable = setmetatable
 local tostring = tostring
-local require = require
+local unpack = table.unpack or unpack
+local random = math.random
 local byte = string.byte
+local char = string.char
 local format = string.format
 local gsub = string.gsub
 local lower = string.lower
 local match = string.match
+local sub = string.sub
 local tconcat = table.concat
+local slurp = require'Spore.Protocols'.slurp
+
+if _VERSION < 'Lua 5.4' then
+    math.randomseed(os.time())
+end
 
 local _ENV = nil
 local m = {}
@@ -97,6 +108,44 @@ local function escape_path (s)
     end))
 end
 
+local function boundary (size)
+    local t = {}
+    for _ = 1, 3 * size do
+        t[#t+1] = random(256) - 1
+    end
+    return (gsub(base64(char(unpack(t))), '%W', 'X'))
+end
+
+local function _form_data (data, debug_)
+    local p = {}
+    for k, v in pairs(data) do
+        if sub(v, 1, 1) == '@' then
+            local fname = sub(v, 2)
+            local content = slurp(fname, debug_)
+            p[#p+1] = 'content-disposition: form-data; name="' .. k .. '"; filename="' .. fname ..'"\r\n'
+                   .. 'content-type: application/octet-stream\r\n\r\n'
+                   .. content
+        else
+            p[#p+1] = 'content-disposition: form-data; name="' .. k .. '"\r\n\r\n' .. v
+        end
+    end
+
+    local b = boundary(10)
+    local t = {}
+    for i = 1, #p do
+        t[#t+1] = '--'
+        t[#t+1] = b
+        t[#t+1] = '\r\n'
+        t[#t+1] = p[i]
+        t[#t+1] = '\r\n'
+    end
+    t[#t+1] = '--'
+    t[#t+1] = b
+    t[#t+1] = '--'
+    t[#t+1] = '\r\n'
+    return tconcat(t), b
+end
+
 function mt:finalize ()
     local function gsub2 (s, patt1, patt2, repl)
         repl = gsub(repl, '%%', '%%%%')
@@ -174,6 +223,21 @@ function mt:finalize ()
         spore.form_data = form
     end
     self.method = env.REQUEST_METHOD
+
+    payload = spore.payload
+    if payload then
+        self.headers['content-length'] = tostring(#payload)
+        self.headers['content-type'] = self.headers['content-type'] or 'application/x-www-form-urlencoded'
+        spore.body = payload
+    end
+
+    if next(form) then
+        local content, _boundary = _form_data(form, spore.debug)
+        self.headers['content-length'] = tostring(#content)
+        self.headers['content-type'] = 'multipart/form-data; boundary=' .. _boundary
+        spore.body = content
+    end
+
     self.url = url{
         scheme  = spore.url_scheme,
         host    = env.SERVER_NAME,
