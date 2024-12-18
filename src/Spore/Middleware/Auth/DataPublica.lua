@@ -17,10 +17,11 @@ local gsub = string.gsub
 local tconcat = table.concat
 local tsort = table.sort
 local request = require'Spore.Protocols'.request
-require'Spore'.early_validate = false
 
 local _ENV = nil
 local m = {}
+
+m.early_validate = false
 
 local function base16 (s)
     return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))

@@ -24,7 +24,7 @@ client:enable('Parameter.Default', {
     dummy = 1,
 })
 
-equals( Spore.early_validate, false, "early_validate" )
+equals( client._early_validate, false, "early_validate" )
 
 local r = client:get_info()
 equals( r.request.env.spore.params.user, 'John' )

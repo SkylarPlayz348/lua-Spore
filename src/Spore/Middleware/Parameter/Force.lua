@@ -3,10 +3,11 @@
 --
 
 local pairs = pairs
-require'Spore'.early_validate = false
 
 local _ENV = nil
 local m = {}
+
+m.early_validate = false
 
 function m:call (req)
     local params = req.env.spore.params

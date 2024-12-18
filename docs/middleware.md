@@ -11,6 +11,8 @@ and follow this caveat:
 ```lua
 local m = {}
 
+m.early_validate = false  -- disable the early validation of parameters (ie. before middlewares work)
+
 function m:call (req)
     ... something useful
 end
@@ -40,6 +42,8 @@ client:enable('Auth.AWS', {
     aws_secret_key = 'uV3F3YluFJax1cknvbcGwgjvx4QpvB+leU8dUj2o',
 })
 ```
+
+Note: this middleware disables the early validation of parameters.
 
 ## Spore.Middleware.Auth.Basic
 
@@ -80,6 +84,8 @@ client:enable('Auth.DataPublica', {
     password = '30d87add92e7b27ce4',
 })
 ```
+
+Note: this middleware disables the early validation of parameters.
 
 ## Spore.Middleware.Auth.Digest
 
@@ -207,6 +213,8 @@ client:enable('Parameter.Default', {
 })
 ```
 
+Note: this middleware disables the early validation of parameters.
+
 ## Spore.Middleware.Parameter.Force
 
 This middleware forces some parameters.
@@ -217,6 +225,8 @@ client:enable('Parameter.Force', {
     ...
 })
 ```
+
+Note: this middleware disables the early validation of parameters.
 
 ## Spore.Middleware.Proxy.Basic
 

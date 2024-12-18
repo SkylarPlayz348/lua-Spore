@@ -25,8 +25,6 @@ local Request = require'Spore.Request'.new
 local _ENV = nil
 local m = {}
 
-m.early_validate = true
-
 local function raises (response, reason)
     local ex = { response = response, reason = reason }
     local mt = { __tostring = function (self) return self.reason end }
@@ -60,6 +58,9 @@ local function _enable_if (self, cond, mw, args)
             return res
         end,
     }
+    if _m.early_validate == false then
+        self._early_validate = false
+    end
 end
 
 function mt:enable_if (cond, mw, args)
@@ -79,6 +80,7 @@ end
 
 function mt:reset_middlewares ()
     self._middlewares = {}
+    self._early_validate = true
 end
 
 function mt:_http_request (env)
@@ -166,6 +168,7 @@ function mt:_wrap (name, method, prms)
             debug           = m.debug,
             url_scheme      = base_url.scheme,
             format          = method.formats,
+            early_validate  = self._early_validate,
         },
         sporex = {},
     }
@@ -198,6 +201,7 @@ end
 
 local function new ()
     local obj = {
+        _early_validate = true,
         _middlewares = {}
     }
     return setmetatable(obj, { __index = mt })

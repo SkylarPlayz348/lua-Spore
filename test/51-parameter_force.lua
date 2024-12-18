@@ -10,7 +10,7 @@ if not require_ok 'Spore.Middleware.Parameter.Force' then
 end
 local mw = require 'Spore.Middleware.Parameter.Force'
 
-equals( require 'Spore'.early_validate, false, "early_validate" )
+equals( mw.early_validate, false, "early_validate" )
 
 local req = require 'Spore.Request'.new({ spore = { params = { prm1 = 0 } }})
 is_table( req, "Spore.Request.new" )

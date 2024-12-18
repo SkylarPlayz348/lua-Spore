@@ -78,8 +78,9 @@ local function validate (spore)
 end
 
 function m.new (env)
-    if require'Spore'.early_validate then
-        validate(env.spore)
+    local spore = env.spore
+    if spore.early_validate then
+        validate(spore)
     end
     local obj = {
         env = env,
@@ -162,7 +163,7 @@ function mt:finalize ()
     local env = self.env
     local spore = env.spore
     local payload = spore.method.payload or {}
-    if not require'Spore'.early_validate then
+    if not spore.early_validate then
         validate(spore)
     end
     local path_info = env.PATH_INFO
