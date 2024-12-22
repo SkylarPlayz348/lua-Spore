@@ -6,8 +6,8 @@
 local _ENV = nil
 local m = {}
 
-function m:call (req)
-    req.env.sporex.logger = self.logger
+function m.call (args, req)
+    req.env.sporex.logger = args.logger
 end
 
 return m

@@ -8,11 +8,11 @@ local match = string.match
 local _ENV = nil
 local m = {}
 
-function m:call (req)
+function m.call (args, req)
     req:finalize()
-    for i = 1, #self, 2 do
+    for i = 1, #args, 2 do
         local r
-        local cond, func = self[i], self[i+1]
+        local cond, func = args[i], args[i+1]
         if type(cond) == 'string' then
             r = match(req.url, cond)
         else

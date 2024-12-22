@@ -31,7 +31,7 @@ globals = {
     -- Spore
     'Spore',
 }
-ignore = { '212/req', '212/self' }
+ignore = { '212/req' }
 files['test/22-oauth.lua'].ignore = { '631' }
 files['test/25-auth_digest.lua'].ignore = { '431', '631' }
 files['test/42-proxy_basic_mock.lua'].ignore = { '122/os' }

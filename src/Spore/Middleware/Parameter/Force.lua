@@ -9,9 +9,9 @@ local m = {}
 
 m.early_validate = false
 
-function m:call (req)
+function m.call (args, req)
     local params = req.env.spore.params
-    for k, v in pairs(self) do
+    for k, v in pairs(args) do
         params[k] = v
     end
 end

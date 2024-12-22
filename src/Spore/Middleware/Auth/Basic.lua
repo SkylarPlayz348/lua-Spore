@@ -7,10 +7,10 @@ local base64 = require'mime'.b64
 local _ENV = nil
 local m = {}
 
-function m:call (req)
-    if req.env.spore.authentication and self.username and self.password then
+function m.call (args, req)
+    if req.env.spore.authentication and args.username and args.password then
         req.headers['authorization'] =
-            'Basic ' .. base64(self.username .. ':' .. self.password)
+            'Basic ' .. base64(args.username .. ':' .. args.password)
     end
 end
 

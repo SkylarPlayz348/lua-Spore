@@ -31,7 +31,7 @@ local function digest (algo, s)
     return openssl_digest(algo):final(s)
 end
 
-function m:call (req)
+function m.call (args, req)
     local env = req.env
     local spore = env.spore
     local params = spore.params
@@ -52,15 +52,15 @@ function m:call (req)
             local name = names[i]
             t[#t+1] = name .. '=' .. tostring(spore.params[name])
         end
-        t[#t+1] = self.password
+        t[#t+1] = args.password
         return tconcat(t, ',')
     end -- get_string_to_sign
 
-    if spore.authentication and self.key and self.password then
+    if spore.authentication and args.key and args.password then
         params.format = params.format or 'json'
         params.limit = params.limit or 50
         params.offset = params.offset or 0
-        params.key = self.key
+        params.key = args.key
 
         req:finalize()
         req.url = req.url .. '&signature=' .. base16(digest('sha1', get_string_to_sign()))

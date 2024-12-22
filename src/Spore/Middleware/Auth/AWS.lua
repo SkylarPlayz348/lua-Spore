@@ -38,7 +38,7 @@ local function hmac (algo, s, key)
     return openssl_hmac(key, algo):final(s)
 end
 
-function m:call (req)
+function m.call (args, req)
     local env = req.env
     local query = env.QUERY_STRING or ''
     local spore = env.spore
@@ -81,7 +81,7 @@ function m:call (req)
             .. bucket .. object .. query
     end -- get_string_to_sign
 
-    if spore.authentication and self.aws_access_key and self.aws_secret_key then
+    if spore.authentication and args.aws_access_key and args.aws_secret_key then
         if spore.params.bucket then
             env.SERVER_NAME = bucket .. '.' .. env.SERVER_NAME
             spore.params.bucket = nil
@@ -111,8 +111,8 @@ function m:call (req)
         end
 
         req.headers['authorization'] = 'AWS '
-          .. self.aws_access_key .. ':'
-          .. base64(hmac('sha1', get_string_to_sign(), self.aws_secret_key))
+          .. args.aws_access_key .. ':'
+          .. base64(hmac('sha1', get_string_to_sign(), args.aws_secret_key))
 
         return request(req)
     end

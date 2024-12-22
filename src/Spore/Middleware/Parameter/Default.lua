@@ -9,13 +9,13 @@ local m = {}
 
 m.early_validate = false
 
-function m:call (req)
+function m.call (args, req)
     local spore = req.env.spore
     local params = spore.params
     local method = spore.method
     local required_params = method.required_params or {}
     local optional_params = method.optional_params or {}
-    for k, v in pairs(self) do
+    for k, v in pairs(args) do
         if params[k] == nil then
             local found = false
             for i = 1, #required_params do

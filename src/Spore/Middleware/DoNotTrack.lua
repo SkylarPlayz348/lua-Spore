@@ -6,7 +6,7 @@
 local _ENV = nil
 local m = {}
 
-function m:call (req)
+function m.call (_args, req)
     req.headers['x-do-not-track'] = '1'
 end
 

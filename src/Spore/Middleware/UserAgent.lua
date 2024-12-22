@@ -6,9 +6,9 @@
 local _ENV = nil
 local m = {}
 
-function m:call (req)
-    if self.useragent then
-        req.headers['user-agent'] = self.useragent
+function m.call (args, req)
+    if args.useragent then
+        req.headers['user-agent'] = args.useragent
     end
 end
 

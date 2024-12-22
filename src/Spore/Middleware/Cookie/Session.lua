@@ -24,7 +24,7 @@ local function set (header)
     end
 end
 
-function m:call (req)
+function m.call (_args, req)
     local t = {}
     for k, v in pairs(m.store) do
         t[#t+1] = k .. '=' .. v

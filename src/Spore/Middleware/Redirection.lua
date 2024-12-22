@@ -12,7 +12,7 @@ local m = {}
 
 m.max_redirect = 5
 
-function m:call (req)
+function m.call (_args, req)
     local redirect_status = {
         [301] = true,  -- Moved Permanently
         [302] = true,  -- Found (Moved Temporarily)

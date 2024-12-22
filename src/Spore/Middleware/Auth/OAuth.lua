@@ -45,7 +45,7 @@ function m.generate_nonce ()
     return base16(hmac('sha1', tostring(random()) .. 'random' .. tostring(time()), 'keyyyy'))
 end
 
-function m:call (req)
+function m.call (args, req)
     local env = req.env
     local spore = env.spore
     local oparams
@@ -102,15 +102,15 @@ function m:call (req)
     end  -- base_string
 
     if spore.authentication
-    and self.oauth_consumer_key and self.oauth_consumer_secret then
+    and args.oauth_consumer_key and args.oauth_consumer_secret then
         oparams = {
-            oauth_signature_method  = self.oauth_signature_method or 'HMAC-SHA1',
-            oauth_consumer_key      = self.oauth_consumer_key,
-            oauth_token             = self.oauth_token,
-            oauth_verifier          = self.oauth_verifier,
+            oauth_signature_method  = args.oauth_signature_method or 'HMAC-SHA1',
+            oauth_consumer_key      = args.oauth_consumer_key,
+            oauth_token             = args.oauth_token,
+            oauth_verifier          = args.oauth_verifier,
         }
         if not oparams.oauth_token then
-            oparams.oauth_callback  = self.oauth_callback or 'oob'      -- out-of-band
+            oparams.oauth_callback  = args.oauth_callback or 'oob'      -- out-of-band
         end
         for k, v in pairs(oparams) do
             oparams[k] = escape(v)
@@ -118,9 +118,9 @@ function m:call (req)
 
         req:finalize()
 
-        local signature_key = escape(self.oauth_consumer_secret) .. '&' .. escape(self.oauth_token_secret or '')
+        local signature_key = escape(args.oauth_consumer_secret) .. '&' .. escape(args.oauth_token_secret or '')
         local oauth_signature
-        if self.oauth_signature_method == 'PLAINTEXT' then
+        if args.oauth_signature_method == 'PLAINTEXT' then
             oauth_signature = escape(signature_key)
         else
             oparams.oauth_timestamp = m.generate_timestamp()
@@ -137,8 +137,8 @@ function m:call (req)
         end
 
         local auth = 'OAuth'
-        if self.realm then
-            auth = auth .. ' realm="' .. tostring(self.realm) .. '",'
+        if args.realm then
+            auth = auth .. ' realm="' .. tostring(args.realm) .. '",'
         end
         auth = auth ..  ' oauth_consumer_key="' .. oparams.oauth_consumer_key .. '"'
                     .. ', oauth_signature_method="' .. oparams.oauth_signature_method .. '"'

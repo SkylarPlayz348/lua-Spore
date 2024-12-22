@@ -15,7 +15,7 @@ function m.reset ()
     collectgarbage 'collect'
 end
 
-function m:call (req)
+function m.call (_args, req)
     req:finalize()
     local key = req.url
     local res = cache[key]

@@ -8,7 +8,7 @@ local format = string.format
 local _ENV = nil
 local m = {}
 
-function m:call (_req)
+function m.call (_args, _req)
     local start_time = gettime()
 
     return  function (res)

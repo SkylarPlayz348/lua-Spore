@@ -37,22 +37,22 @@ local function env_proxy (scheme)
     return r
 end
 
-function m:call (req)
+function m.call (args, req)
     local env = req.env
-    if not self.proxy then
-        self = env_proxy(env.spore.url_scheme)
+    if not args.proxy then
+        args = env_proxy(env.spore.url_scheme)
     end
     req.headers['host'] = env.SERVER_NAME
 
-    local proxy = parse(self.proxy)
+    local proxy = parse(args.proxy)
     env.SERVER_NAME = proxy.host
     env.SERVER_PORT = proxy.port
 
     local userinfo
-    if self.userinfo then
-        userinfo = self.userinfo
-    elseif self.username and self.password then
-        userinfo = self.username .. ':' .. self.password
+    if args.userinfo then
+        userinfo = args.userinfo
+    elseif args.username and args.password then
+        userinfo = args.username .. ':' .. args.password
     end
     if userinfo then
         req.headers['proxy-authorization'] = 'Basic ' .. base64(userinfo)

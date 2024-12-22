@@ -13,7 +13,7 @@ local m = {}
 
 m.early_validate = false  -- disable the early validation of parameters (ie. before middlewares work)
 
-function m:call (req)
+function m.call (args, req)
     ... something useful
 end
 

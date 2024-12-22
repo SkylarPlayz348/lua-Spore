@@ -13,11 +13,11 @@ local m = {}
 
 m['content-type'] = 'text/xml'
 
-function m:call (req)
+function m.call (args, req)
     local spore = req.env.spore
     local payload = spore.payload
     if payload and type(payload) == 'table' then
-        spore.payload = dump(payload, self)
+        spore.payload = dump(payload, args)
         req.headers['content-type'] = m['content-type']
     end
     req.headers['accept'] = m['content-type']
@@ -25,7 +25,7 @@ function m:call (req)
     return  function (res)
                 local body = res.body
                 if type(body) == 'string' and match(body, '%S') then
-                    local r, msg = parse(body, self)
+                    local r, msg = parse(body, args)
                     if r then
                         res.body = r
                     else

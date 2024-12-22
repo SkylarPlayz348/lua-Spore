@@ -10,9 +10,9 @@ local m = {}
         The OAuth 2.0 Protocol: Bearer Tokens
 --]]
 
-function m:call (req)
-    if req.env.spore.authentication and self.bearer_token then
-        req.headers['authorization'] = 'Bearer ' .. self.bearer_token
+function m.call (args, req)
+    if req.env.spore.authentication and args.bearer_token then
+        req.headers['authorization'] = 'Bearer ' .. args.bearer_token
     end
 end
 

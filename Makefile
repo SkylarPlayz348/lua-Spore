@@ -153,7 +153,7 @@ test_eg:
 		prove --exec=$(LUA) eg/*.lua
 
 luacheck:
-	$(LUACHECK) --std=max --codes src --ignore 211/_ENV 212/self
+	$(LUACHECK) --std=max --codes src --ignore 211/_ENV
 	$(LUACHECK) --std=min --codes src/discovery2spore
 	$(LUACHECK) --std=min --codes src/swagger2spore
 	$(LUACHECK) --std=min --codes src/wadl2spore

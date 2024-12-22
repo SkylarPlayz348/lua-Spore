@@ -13,7 +13,7 @@ local m = {}
 
 m['content-type'] = 'application/json'
 
-function m:call (req)
+function m.call (_args, req)
     local spore = req.env.spore
     local payload = spore.payload
     if payload and type(payload) == 'table' then

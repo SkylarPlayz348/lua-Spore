@@ -29,7 +29,7 @@ equals( res.headers, headers, "with middleware" )
 
 local dummy_resp = { status = 200 }
 package.loaded['Spore.Middleware.Dummy'] = {
-    call = function (self, req)
+    call = function (_, req)
         return dummy_resp
     end,
 }
@@ -45,7 +45,7 @@ equals( res, dummy_resp, "with dummy middleware" )
 
 local async_resp = { status = 201 }
 package.loaded['Spore.Middleware.Async'] = {
-    call = function(self, req)
+    call = function(_, req)
         -- mock async task such as http request that runs this in callback
         return coroutine.wrap(function() return coroutine.yield(async_resp) end)
     end,
