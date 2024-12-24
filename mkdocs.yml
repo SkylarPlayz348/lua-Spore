@@ -9,6 +9,7 @@ nav:
   - Spore: spore.md
   - Spore.Middleware: middleware.md
   - Spore.GoogleDiscovery: discovery.md
+  - Spore.OpenAPI: openapi.md
   - Spore.RAML: raml.md
   - Spore.Swagger: swagger.md
   - Spore.WADL: wadl.md
