@@ -57,6 +57,7 @@ build = {
         ['Spore.Middleware.Redirection']        = 'src/Spore/Middleware/Redirection.lua',
         ['Spore.Middleware.Runtime']            = 'src/Spore/Middleware/Runtime.lua',
         ['Spore.Middleware.UserAgent']          = 'src/Spore/Middleware/UserAgent.lua',
+        ['Spore.OpenAPI']                       = 'src/Spore/OpenAPI.lua',
         ['Spore.Protocols']                     = 'src/Spore/Protocols.lua',
         ['Spore.RAML']                          = 'src/Spore/RAML.lua',
         ['Spore.Request']                       = 'src/Spore/Request.lua',
@@ -67,6 +68,7 @@ build = {
     install = {
         bin = {
             'src/discovery2spore',
+            'src/openapi2spore',
             'src/raml2spore',
             'src/swagger2spore',
             'src/wadl2spore',

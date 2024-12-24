@@ -35,6 +35,7 @@ install:
 	$(INSTALL) -m 755 -D src/wadl2spore                             $(BINDIR)/wadl2spore
 	$(INSTALL) -m 644 -D src/Spore.lua                              $(LIBDIR)/Spore.lua
 	$(INSTALL) -m 644 -D src/Spore/GoogleDiscovery.lua              $(LIBDIR)/Spore/GoogleDiscovery.lua
+	$(INSTALL) -m 644 -D src/Spore/OpenAPI.lua                      $(LIBDIR)/Spore/OpenAPI.lua
 	$(INSTALL) -m 644 -D src/Spore/Protocols.lua                    $(LIBDIR)/Spore/Protocols.lua
 	$(INSTALL) -m 644 -D src/Spore/RAML.lua                         $(LIBDIR)/Spore/RAML.lua
 	$(INSTALL) -m 644 -D src/Spore/Request.lua                      $(LIBDIR)/Spore/Request.lua
@@ -155,6 +156,7 @@ test_eg:
 luacheck:
 	$(LUACHECK) --std=max --codes src --ignore 211/_ENV
 	$(LUACHECK) --std=min --codes src/discovery2spore
+	$(LUACHECK) --std=min --codes src/openapi2spore
 	$(LUACHECK) --std=min --codes src/swagger2spore
 	$(LUACHECK) --std=min --codes src/wadl2spore
 	$(LUACHECK) --std=min --codes eg
