@@ -18,7 +18,7 @@ local slurp = require'Spore.Protocols'.slurp
 local _ENV = nil
 local m = {}
 
-m.spore = '1.0'
+m.spore = '1.1'
 
 local function convert_uri_template (uri)
     -- see RFC 6570

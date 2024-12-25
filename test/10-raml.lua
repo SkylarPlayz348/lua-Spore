@@ -59,5 +59,5 @@ equals( meth.method, 'GET' )
 
 meth = spec.methods.get_detailed_info
 is_table( meth )
-equals( meth.path, '/show/:id' )
+equals( meth.path, '/show/{id}' )
 equals( meth.method, 'GET' )
