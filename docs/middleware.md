@@ -171,32 +171,17 @@ client:enable('Format.XML', {
 },
 ```
 
-The function `to_xml( table [, options] )` is also exported
-by this module.
-
-```lua
-local to_xml = require 'Spore.Middleware.Format.XML'.to_xml
-
-print(to_xml(payload, {
-    indent      = '  ',
-    key_attr    = {
-        tagname = attrname,
-        ...
-    },
-}))
-```
-
 ## Spore.Middleware.Format.YAML
 
 This middleware encodes the parameter `payload`
 and decodes the body of the response.
 
 This middleware adds the header `accept`
-and the header content-type when `payload`
+and the header `content-type` when payload
 , with the value `text/x-yaml`.
 
 This middleware requires
-[LYAML](https://github.com/gvvaughan/lyaml/).
+[lyaml](https://github.com/gvvaughan/lyaml/).
 
 ```lua
 client:enable 'Format.YAML'

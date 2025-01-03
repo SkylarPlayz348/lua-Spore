@@ -33,7 +33,7 @@ local client = wadl.new_from_raml 'helloworld.raml'
 #### convert( raml )
 
 Converts a [RAML](https://raml.org/)
-document into a SPORE specification (represented by a `table`).
+document into a SPORE specification (both are represented by a table).
 
 ## Utilities
 
