@@ -287,7 +287,7 @@ function m.new_from_swagger (api, opts, tag)
     checktype('new_from_swagger', 3, tag or '', 'string')
     local doc, _, msg = decode(slurp(api, Spore.debug))
     assert(doc, msg)
-    return new_from_lua(convert(doc, tag), opts)
+    return new_from_lua(convert(doc, tag), opts, doc)
 end
 
 return m

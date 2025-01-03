@@ -84,7 +84,7 @@ function m.new_from_discovery (api, opts)
     if type(api) == 'string' then
         local gdoc, _, msg = decode(slurp(api, Spore.debug))
         assert(gdoc, msg)
-        return new_from_lua(convert(gdoc), opts)
+        return new_from_lua(convert(gdoc), opts, gdoc)
     end
     if type(api) == 'table' then
         local discovery = new_from_lua {

@@ -21,7 +21,7 @@ function m.new_from_openapi (api, opts, tag)
     checktype('new_from_openapi', 2, opts, 'table')
     checktype('new_from_openapi', 3, tag or '', 'string')
     local doc = load(slurp(api, Spore.debug))
-    return new_from_lua(convert(doc, tag), opts)
+    return new_from_lua(convert(doc, tag), opts, doc)
 end
 
 return m

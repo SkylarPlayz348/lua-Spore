@@ -243,12 +243,13 @@ local function populate (obj, spec, opts)
     end
 end
 
-local function new_from_lua (spec, opts)
+local function new_from_lua (spec, opts, src)
     opts = opts or {}
     checktype('new_from_lua', 1, spec, 'table')
     checktype('new_from_lua', 2, opts, 'table')
     local obj = new()
     populate(obj, spec, opts)
+    obj._src = src
     return obj
 end
 m.new_from_lua = new_from_lua

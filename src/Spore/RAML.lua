@@ -133,7 +133,7 @@ function m.new_from_raml (api, opts)
     checktype('new_from_raml', 1, api, 'string')
     checktype('new_from_raml', 2, opts, 'table')
     local doc = load(slurp(api, Spore.debug))
-    return new_from_lua(convert(doc), opts)
+    return new_from_lua(convert(doc), opts, doc)
 end
 
 return m
