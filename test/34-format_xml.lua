@@ -11,7 +11,9 @@ plan(17)
 require 'Spore.Protocols'.request = function (req)
     return {
         status  = 200,
-        headers = {},
+        headers = {
+           ['content-type'] = 'text/xml',
+        },
         body    = [[
 <config logdir="/var/log/foo/" debugfile="/tmp/foo.debug">
   <server name="sahara" osname="solaris" osversion="2.6">

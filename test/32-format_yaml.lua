@@ -37,7 +37,9 @@ lua: table
 
 local resp = {
     status = 200,
-    headers = {},
+    headers = {
+        ['content-type'] = 'text/x-yaml',
+    },
     body = [[
 username : "john"
 password : "s3kr3t"

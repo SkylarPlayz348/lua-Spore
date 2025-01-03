@@ -29,7 +29,9 @@ equals( env.spore.payload, [[{"lua":"table"}]], "payload encoded")
 
 local resp = {
     status = 200,
-    headers = {},
+    headers = {
+        ['content-type'] = 'application/json',
+    },
     body = [[
 {
     "username": "john",

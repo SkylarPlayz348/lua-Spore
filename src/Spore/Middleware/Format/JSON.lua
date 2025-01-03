@@ -5,7 +5,6 @@
 local decode = require'dkjson'.decode
 local encode = require'dkjson'.encode
 local type = type
-local match = string.match
 local raises = require'Spore'.raises
 
 local _ENV = nil
@@ -23,8 +22,9 @@ function m.call (_args, req)
     req.headers['accept'] = m['content-type']
 
     return  function (res)
+                local header = res.headers and res.headers['content-type']
                 local body = res.body
-                if type(body) == 'string' and match(body, '%S') then
+                if header == m['content-type'] and type(body) == 'string' then
                     local r, _, msg = decode(body)
                     if r then
                         res.body = r
