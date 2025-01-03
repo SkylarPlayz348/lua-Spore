@@ -130,10 +130,10 @@ m.convert = convert
 
 function m.new_from_raml (api, opts)
     opts = opts or {}
-    checktype('new_from_open_api', 1, api, 'string')
-    checktype('new_from_open_api', 2, opts, 'table')
-    local content = slurp(api, Spore.debug)
-    return new_from_lua(convert(load(content)), opts)
+    checktype('new_from_raml', 1, api, 'string')
+    checktype('new_from_raml', 2, opts, 'table')
+    local doc = load(slurp(api, Spore.debug))
+    return new_from_lua(convert(doc), opts)
 end
 
 return m

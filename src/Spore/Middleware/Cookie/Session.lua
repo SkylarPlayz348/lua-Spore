@@ -34,7 +34,7 @@ function m.call (_args, req)
     end
 
     return  function (res)
-                local header = res.headers['set-cookie']
+                local header = res.headers and res.headers['set-cookie']
                 if header then
                     local pos = 1
                     while true do

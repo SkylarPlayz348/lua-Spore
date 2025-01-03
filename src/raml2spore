@@ -23,9 +23,14 @@ if not url then
 end
 
 local slurp = require'Spore.Protocols'.slurp
+local raml = require'Spore.RAML'
 local convert = require'Spore.RAML'.convert
 local load = require'lyaml'.load
 local encode = require'dkjson'.encode
+
+if spore then
+    raml.spore = spore
+end
 
 local content = slurp(url)
 print(encode(convert(load(content))))

@@ -28,7 +28,7 @@ end
 
 local slurp = require'Spore.Protocols'.slurp
 local swagger = require'Spore.Swagger'
-local convert = swagger.convert
+local convert = require'Spore.Swagger'.convert
 local decode = require'dkjson'.decode
 local encode = require'dkjson'.encode
 
