@@ -1,5 +1,14 @@
 Revision history for lua-Spore
 
+0.4.0  Sat Jan  4 10:30:00 2025
+	- switch to dkjson (instead of luajson)
+	- improve lua-http support (including Server-Send Events)
+	- add openapi2spore utility & OpenAPI module (for YAML)
+	- Middleware/Format: check the content-type in the response
+	INCOMPATIBILITY : Middleware
+		- call is no longer a method, but a function
+		- early_validate is no longer a global, but an optional member of each Middleware
+
 0.3.4  Sat Dec  7 15:30:00 2024
 	- testsuite with TestAssertion
 	- switch to luaossl instead of luacrypto

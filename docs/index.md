@@ -22,7 +22,7 @@ lua-Spore is in beta stage.
 
 It's developed for Lua 5.1, 5.2, 5.3 & 5.4.
 
-The prefered protocol implementation on Unix-like OS is [http](https://github.com/daurnimator/lua-http)
+On Unix-like OS, the prefered protocol implementation is [http](https://github.com/daurnimator/lua-http)
 which supports both HTTP & HTTPS.
 The initial implementation was based on [LuaSocket](https://github.com/lunarmodules/luasocket)
 which supports only HTTP/1.1,

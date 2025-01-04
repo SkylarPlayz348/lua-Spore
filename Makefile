@@ -157,6 +157,7 @@ luacheck:
 	$(LUACHECK) --std=max --codes src --ignore 211/_ENV
 	$(LUACHECK) --std=min --codes src/discovery2spore
 	$(LUACHECK) --std=min --codes src/openapi2spore
+	$(LUACHECK) --std=min --codes src/raml2spore
 	$(LUACHECK) --std=min --codes src/swagger2spore
 	$(LUACHECK) --std=min --codes src/wadl2spore
 	$(LUACHECK) --std=min --codes eg
