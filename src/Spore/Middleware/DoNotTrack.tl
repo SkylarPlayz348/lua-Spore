@@ -3,6 +3,7 @@
 --
 
 local type Middleware = require'Spore.Middleware'
+local _ENV = nil
 
 local record MiddlewareDoNotTrack is Middleware
     call: function(args: MiddlewareDoNotTrack, req: Middleware.Request): Middleware.CallRet

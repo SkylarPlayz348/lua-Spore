@@ -4,6 +4,7 @@
 
 local gettime = require'socket'.gettime  -- See http://lua-users.org/wiki/HiResTimers
 local format = string.format
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

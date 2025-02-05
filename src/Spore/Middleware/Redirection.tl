@@ -6,6 +6,7 @@ local absolute = require'socket.url'.absolute
 local parse = require'socket.url'.parse
 local url = require'socket.url'.build
 local request = require'Spore.Protocols'.request
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

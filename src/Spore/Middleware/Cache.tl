@@ -4,6 +4,7 @@
 
 local collectgarbage = collectgarbage
 local setmetatable = setmetatable
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

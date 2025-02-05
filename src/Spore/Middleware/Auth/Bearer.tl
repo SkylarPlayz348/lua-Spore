@@ -2,6 +2,8 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local _ENV = nil
+
 local type Middleware = require'Spore.Middleware'
 
 local record MiddlewareAuthBearer is Middleware

@@ -20,6 +20,7 @@ local tconcat = table.concat
 local tsort = table.sort
 local date = os.date
 local request = require 'Spore.Protocols'.request
+local _ENV = nil
 
 local type DigestAlgo = require'openssl.digest'.Algo
 local type HmacAlgo = require'openssl.hmac'.Algo

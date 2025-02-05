@@ -3,6 +3,7 @@
 --
 
 local pairs = pairs
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

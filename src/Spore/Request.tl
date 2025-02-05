@@ -25,6 +25,7 @@ local slurp = require'Spore.Protocols'.slurp
 if _VERSION < 'Lua 5.4' then
     math.randomseed(os.time())
 end
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

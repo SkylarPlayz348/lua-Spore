@@ -6,6 +6,7 @@ local find = string.find
 local raises = require'Spore'.raises
 local dump = require'Spore.XML'.dump
 local parse = require'Spore.XML'.parse
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 local type XML = require'Spore.XML'

@@ -3,6 +3,7 @@
 --
 
 local type Middleware = require'Spore.Middleware'
+local _ENV = nil
 
 local record MiddlewareUserAgent is Middleware
     call: function(args: MiddlewareUserAgent, req: Middleware.Request): Middleware.CallRet

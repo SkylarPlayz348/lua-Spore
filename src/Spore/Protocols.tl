@@ -16,6 +16,7 @@ local yield = coroutine.yield
 local open = io.open
 local match = string.match
 local tconcat = table.concat
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

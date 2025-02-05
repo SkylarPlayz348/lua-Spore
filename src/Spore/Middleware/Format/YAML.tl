@@ -7,6 +7,7 @@ local load = require'lyaml'.load
 local pcall = pcall
 local find = string.find
 local raises = require'Spore'.raises
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

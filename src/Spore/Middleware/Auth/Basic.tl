@@ -3,6 +3,7 @@
 --
 
 local base64 = require'mime'.b64
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

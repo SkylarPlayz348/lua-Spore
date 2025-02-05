@@ -19,6 +19,7 @@ local tconcat = table.concat
 local tsort = table.sort
 local escape = require 'Spore.Request'.escape
 local request = require 'Spore.Protocols'.request
+local _ENV = nil
 
 --[[
         Homepage: https://oauth.net/

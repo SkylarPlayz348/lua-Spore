@@ -12,6 +12,7 @@ local format = string.format
 local gmatch = string.gmatch
 local gsub = string.gsub
 local request = require'Spore.Protocols'.request
+local _ENV = nil
 
 local type Algo = require'openssl.digest'.Algo
 local type Middleware = require'Spore.Middleware'

@@ -8,6 +8,7 @@ local url = require'socket.url'.build
 local assert = assert
 local getenv = os.getenv
 local upper = string.upper
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 

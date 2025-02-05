@@ -61,7 +61,7 @@ GEN_LUA := \
 all: $(GEN_LUA)
 
 %.lua: %.tl
-	$(TL) gen --check --gen-compat=off -I types -o $@ $^
+	$(TL) gen --check -I types -o $@ $^
 
 install:
 	$(INSTALL) -m 755 -D src/discovery2spore                        $(BINDIR)/discovery2spore

@@ -14,6 +14,7 @@ local gsub = string.gsub
 local match = string.match
 local rep = string.rep
 local parse = require'lxp.lom'.parse
+local _ENV = nil
 
 local type lom = require'lxp.lom'
 

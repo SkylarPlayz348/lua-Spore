@@ -3,6 +3,7 @@
 --
 
 local match = string.match
+local _ENV = nil
 
 local type Middleware = require'Spore.Middleware'
 
