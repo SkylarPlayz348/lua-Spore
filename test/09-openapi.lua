@@ -2,6 +2,10 @@
 
 require 'Test.Assertion'
 
+if not pcall(require, 'lyaml') then
+    skip_all 'no lyaml'
+end
+
 plan(14)
 
 local doc = [[
