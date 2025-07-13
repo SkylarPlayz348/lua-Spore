@@ -91,7 +91,7 @@ matches( env.spore.payload, "\n</config>\n$" )
 local resp = {
     status = 200,
     headers = {
-        ['content-type'] = 'text/xml',
+        ['content-type'] = 'text/xml; charset=utf-8',
     },
     body = [[
 <user username="john" password="s3kr3t" />

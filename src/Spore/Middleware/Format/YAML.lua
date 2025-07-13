@@ -6,6 +6,7 @@ local dump = require'lyaml'.dump
 local load = require'lyaml'.load
 local pcall = pcall
 local type = type
+local find = string.find
 local raises = require'Spore'.raises
 
 local _ENV = nil
@@ -25,7 +26,7 @@ function m.call (_args, req)
     return  function (res)
                 local header = res.headers and res.headers['content-type']
                 local body = res.body
-                if header == m['content-type'] and type(body) == 'string' then
+                if header and find(header, m['content-type'], 1, true) and type(body) == 'string' then
                     local r, msg = pcall(function ()
                         res.body = load(body)
                     end)

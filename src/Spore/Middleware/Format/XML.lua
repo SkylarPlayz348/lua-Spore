@@ -3,6 +3,7 @@
 --
 
 local type = type
+local find = string.find
 local raises = require'Spore'.raises
 local dump = require'Spore.XML'.dump
 local parse = require'Spore.XML'.parse
@@ -24,7 +25,7 @@ function m.call (args, req)
     return  function (res)
                 local header = res.headers and res.headers['content-type']
                 local body = res.body
-                if header == m['content-type'] and type(body) == 'string' then
+                if header and find(header, m['content-type'], 1, true) and type(body) == 'string' then
                     local r, msg = parse(body, args)
                     if r then
                         res.body = r
