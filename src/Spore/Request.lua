@@ -122,7 +122,7 @@ local function _form_data (data, debug_)
     for k, v in pairs(data) do
         if sub(v, 1, 1) == '@' then
             local fullpath = sub(v, 2)
-            local fname = fullpath:match("([^/\\]+)$")
+            local fname = match(fullpath, '([^/\\]+)$')
             local content = slurp(fullpath, debug_)
             p[#p+1] = 'content-disposition: form-data; name="' .. k .. '"; filename="' .. fname ..'"\r\n'
                    .. 'content-type: application/octet-stream\r\n\r\n'
