@@ -1,6 +1,6 @@
 Revision history for lua-Spore
 
-0.4.1
+0.4.1  Mon Jul 21 12:30:00 2025
 	- strip filename in form-data (see PR#24)
 	- Middleware/Format: fix content-type check (issue #25)
 
