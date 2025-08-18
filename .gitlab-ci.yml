@@ -1,7 +1,7 @@
-image: python
+image: python:alpine
 
 before_script:
-  - pip3 install mkdocs
+  - pip3 install --root-user-action=ignore mkdocs
 
 pages:
   script:
