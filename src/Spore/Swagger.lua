@@ -7,7 +7,12 @@ local decode = require'dkjson'.decode
 local assert = assert
 local pairs = pairs
 local tonumber = tonumber
+local char = string.char
+local find = string.find
+local match = string.match
+local gmatch = string.gmatch
 local gsub = string.gsub
+local sub = string.sub
 local upper = string.upper
 local Spore = require'Spore'
 local checktype = require'Spore'.checktype
@@ -151,6 +156,46 @@ local function convert2 (doc, tag)
     return spore
 end
 
+local function split_ref (s)
+    local pos = find(s, '#', 1, true)
+    if pos then
+        if pos == 1 then
+            return nil, sub(s, 2)
+        else
+            return sub(s, 1, pos - 1), sub(s, pos + 1)
+        end
+    else
+        return s, ''
+    end
+end
+
+local function get_rfc6901 (doc, ptr)
+    if ptr ~= '' then
+        if not match(ptr, '^/') then  -- must start with /'
+            return nil, 'invalid pointer'
+        end
+        if match(ptr, '~[^01]') then
+            return nil, 'invalid escape'
+        end
+        for tok in gmatch(ptr, '/([^/]*)') do
+            tok = gsub(tok, '~1', '/')
+            tok = gsub(tok, '~0', '~')
+            if (tok == '0' or match(tok, '^[1-9][0-9]*$')) and not doc[tok] then
+                tok = 1 + tonumber(tok)
+            end
+            if tok == '-' and #doc > 0 then
+                doc = doc[#doc]
+            else
+                doc = doc[tok]
+            end
+            if doc == nil then
+                return nil, 'not found'
+            end
+        end
+    end
+    return doc
+end
+
 local function convert3 (doc, tag)
     local spore = {
         name = doc.info.title,
@@ -173,6 +218,19 @@ local function convert3 (doc, tag)
     end
 
     local function populate (paths)
+        local function deref (obj)
+            local ref = obj['$ref']
+            if ref then
+                local path, fragment = split_ref(ref)
+                assert(not path, 'external ref: ' .. ref)
+                local jptr = gsub(fragment, '%%(%x%x)', function (n)
+                                                            return char(tonumber(n, 16))
+                                                        end)
+                obj = assert(get_rfc6901(doc, jptr))
+            end
+            return obj
+        end  -- deref
+
         for path, methods in pairs(paths) do
             for op, meth in pairs(methods) do
                 if ops[op] then
@@ -190,6 +248,7 @@ local function convert3 (doc, tag)
                         local headers
 
                         local function aggregate_param (param)
+                            param = deref(param)
                             local name = assert(param.name)
                             if param.required then
                                 if not required_params then
@@ -225,6 +284,7 @@ local function convert3 (doc, tag)
                         local form_data
                         local request_body = meth.requestBody
                         if request_body then
+                            request_body = deref(request_body)
                             local form = request_body.content['multipart/form-data']
                             if form then
                                 form_data = {}

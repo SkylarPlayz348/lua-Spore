@@ -9,6 +9,8 @@ With this module, lua-Spore becomes a
 [OpenAPI](https://www.openapis.org/)
 client for Lua.
 
+__LIMITATION__ : external references are not supported.
+
 ## Global Functions
 
 #### new_from_openapi( desc, [, { options } [, tag]] )

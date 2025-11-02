@@ -14,6 +14,7 @@ read_globals = {
     'todo',
     -- Test.Assertion
     'equals',
+    'array_equals',
     'is_function',
     'is_nil',
     'is_string',
