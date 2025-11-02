@@ -82,7 +82,7 @@ local function convert2 (doc, tag)
                                     optional_payload = true
                                 end
                             else
-                                local name = param.name
+                                local name = assert(param.name)
                                 if param.required then
                                     if not required_params then
                                         required_params = {}
@@ -190,7 +190,7 @@ local function convert3 (doc, tag)
                         local headers
 
                         local function aggregate_param (param)
-                            local name = param.name
+                            local name = assert(param.name)
                             if param.required then
                                 if not required_params then
                                     required_params = {}
