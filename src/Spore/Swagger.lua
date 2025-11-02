@@ -223,15 +223,16 @@ local function convert3 (doc, tag)
 
                         local required_payload, optional_payload
                         local form_data
-                        if meth.requestBody then
-                            local form = meth.requestBody.content['multipart/form-data']
+                        local request_body = meth.requestBody
+                        if request_body then
+                            local form = request_body.content['multipart/form-data']
                             if form then
                                 form_data = {}
                                 for name in pairs(form.schema.properties) do
                                     form_data[name] = ':' .. name
                                 end
                             else
-                                if meth.requestBody.required then
+                                if request_body.required then
                                     required_payload = true
                                 else
                                     optional_payload = true
