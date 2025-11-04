@@ -21,6 +21,10 @@ servers:
   - url: 'http://services.org:9999/restapi'
 paths:
   /show:
+    parameters:
+      - name: user
+        in: query
+        required: true
     get:
       operationId: get_info
       summary: blah
@@ -28,9 +32,6 @@ paths:
       tags:
         - tagged
       parameters:
-        - name: user
-          in: query
-          required: true
         - name: border
           in: query
           required: false

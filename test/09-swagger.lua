@@ -2,7 +2,7 @@
 
 require 'Test.Assertion'
 
-plan(24)
+plan(32)
 
 local doc = [[
 {
@@ -20,17 +20,19 @@ local doc = [[
   "basePath": "/restapi",
   "paths": {
     "/show": {
+      "parameters": [
+        {
+          "name": "user",
+          "in": "query",
+          "required": true
+        }
+      ],
       "get": {
         "operationId": "get_info",
         "summary": "blah",
         "description": "blah, blah",
         "tags": ["tagged"],
         "parameters": [
-          {
-            "name": "user",
-            "in": "query",
-            "required": true
-          },
           {
             "name": "border",
             "in": "query",
@@ -71,6 +73,10 @@ local meth = spec.methods.get_info
 is_table( meth )
 equals( meth.path, '/show' )
 equals( meth.method, 'GET' )
+equals( meth.description, 'blah' )
+array_equals( meth.required_params, { 'user' } )
+array_equals( meth.optional_params, { 'border' } )
+array_equals( meth.expected_status, { 200 } )
 
 spec = m.new_from_swagger('mock', {}, 'bad tag')
 is_nil( spec.methods.get_info, "empty spec.methods" )
@@ -95,17 +101,19 @@ doc = [[
   ],
   "paths": {
     "/show": {
+      "parameters": [
+        {
+          "name": "user",
+          "in": "query",
+          "required": true
+        }
+      ],
       "get": {
         "operationId": "get_info",
         "summary": "blah",
         "description": "blah, blah",
         "tags": ["tagged"],
         "parameters": [
-          {
-            "name": "user",
-            "in": "query",
-            "required": true
-          },
           {
             "name": "border",
             "in": "query",
@@ -132,6 +140,10 @@ meth = spec.methods.get_info
 is_table( meth )
 equals( meth.path, '/show' )
 equals( meth.method, 'GET' )
+equals( meth.description, 'blah' )
+array_equals( meth.required_params, { 'user' } )
+array_equals( meth.optional_params, { 'border' } )
+array_equals( meth.expected_status, { 200 } )
 
 spec = m.new_from_swagger('mock', {}, 'bad tag')
 is_nil( spec.methods.get_info, "empty spec.methods" )
