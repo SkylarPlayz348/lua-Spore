@@ -1,6 +1,6 @@
 Revision history for lua-Spore
 
-0.4.2
+0.4.2  Thu Nov  6 21:30:00 2025
 	OpenAPI: handle some $ref="#/components/..." (Reference Object)
 
 0.4.1  Mon Jul 21 12:30:00 2025
