@@ -10,16 +10,26 @@ local ipairs = ipairs
 local next = next
 local pairs = pairs
 local tostring = tostring
-local type = type
 local gsub = string.gsub
 local match = string.match
 local rep = string.rep
 local parse = require'lxp.lom'.parse
 
-local _ENV = nil
-local m = {}
+local type lom = require'lxp.lom'
 
-local function escape (val, attr)
+local record XML
+    interface Options
+        indent: string
+        key_attr: {string:string}
+    end
+
+    type Simple = {string:table|string} -- {string:Simple|{string}|string}
+
+    dump: function(t: Simple, options?: Options): string
+    parse: function(doc: string, options?: Options): Simple, string
+end
+
+local function escape (val: any, attr?: boolean): string
     local str = tostring(val)
     str = gsub(str, '&', '&amp;')
     str = gsub(str, '<', '&lt;')
@@ -31,29 +41,29 @@ local function escape (val, attr)
     return str
 end
 
-local function element (name, t, options, level)
+local function element (name: string, t: table|string, options: XML.Options, level: integer): string
     local indent = options.indent
     local r = ''
     if indent then
         r = r .. rep(indent, level)
     end
     r = r .. '<' .. name
-    local h = {}
-    if type(t) == 'table' then
-        for i in ipairs(t) do
+    local h: {any:boolean} = {}
+    if t is table then
+        for i in ipairs(t as {string}) do
             h[i] = true
         end
-        for k, v in pairs(t) do
-            if not h[k] and type(v) ~= 'table' then
+        for k, v in pairs(t as XML.Simple) do
+            if not h[k] and not v is table then
                 r = r .. ' ' .. k .. '="' .. escape(v, true) .. '"'
             end
         end
     end
     r = r .. '>'
-    if type(t) == 'table' then
+    if t is table then
         local first = true
-        for k, v in pairs(t) do
-            if type(v) == 'table' then
+        for k, v in pairs(t as XML.Simple) do
+            if v is table then
                 if indent and first then
                     r = r .. '\n'
                     first = false
@@ -64,15 +74,15 @@ local function element (name, t, options, level)
                 end
                 if #v == n then
                     for i = 1, #v do
-                        r = r .. element(k, v[i], options, level+1)
+                        r = r .. element(k, v[i] as table|string, options, level+1)
                     end
                 else
                     local key_attr = options.key_attr or {}
                     local key = key_attr[k]
                     if key then
-                        for kk, vv in pairs(v) do
+                        for kk, vv in pairs(v as XML.Simple) do
                             if key then
-                                vv[key] = kk
+                                (vv as table)[key] = kk
                             end
                             r = r .. element(k, vv, options, level+1)
                         end
@@ -97,23 +107,23 @@ local function element (name, t, options, level)
     return r
 end
 
-function m.dump (t, options)
+function XML.dump (t: XML.Simple, options?:  XML.Options): string
     local k, v = next(t)
     return k and element(k, v, options or {}, 0) or ''
 end
 
-local function simplify (doc, options)
+local function simplify (doc: lom.Element, options: XML.Options): XML.Simple
     local string_leaf = true
     local t = {}
     for k, v in pairs(doc.attr) do
-        if type(k) == 'string' then
+        if k is string then
             t[k] = v
             string_leaf = false
         end
     end
     for i = 1, #doc do
         local v = doc[i]
-        if type(v) == 'string' then
+        if v is string then
             if not match(v, '^%s+') then
                 t[#t+1] = v
             end
@@ -138,7 +148,7 @@ local function simplify (doc, options)
     end
 end
 
-function m.parse (doc, options)
+function XML.parse (doc: string, options?:  XML.Options): XML.Simple, string
     local r, msg = parse(doc)
     if r then
         return { [r.tag] = simplify(r, options or {}) }
@@ -147,7 +157,7 @@ function m.parse (doc, options)
     end
 end
 
-return m
+return XML
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

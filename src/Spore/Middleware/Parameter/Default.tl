@@ -4,18 +4,21 @@
 
 local pairs = pairs
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-m.early_validate = false
+local record MiddlewareParameterDefault is Middleware
+    call: function(args: MiddlewareParameterDefault, req: Middleware.Request): Middleware.CallRet
+end
 
-function m.call (args, req)
+MiddlewareParameterDefault.early_validate = false
+
+function MiddlewareParameterDefault.call (args: MiddlewareParameterDefault, req: Middleware.Request): Middleware.CallRet
     local spore = req.env.spore
     local params = spore.params
     local method = spore.method
     local required_params = method.required_params or {}
     local optional_params = method.optional_params or {}
-    for k, v in pairs(args) do
+    for k, v in pairs(args as {string:any}) do
         if params[k] == nil then
             local found = false
             for i = 1, #required_params do
@@ -39,7 +42,7 @@ function m.call (args, req)
     end
 end
 
-return m
+return MiddlewareParameterDefault
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

@@ -8,32 +8,37 @@ local match = string.match
 local sub = string.sub
 local tconcat = table.concat
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-m.store = {}
+local record MiddlewareCookieSession is Middleware
+    call: function(args: MiddlewareCookieSession, req: Middleware.Request): Middleware.CallRet
 
-local function set (header)
+    store:  {string:string}
+end
+
+MiddlewareCookieSession.store = {}
+
+local function set (header: string)
     local name, value = match(header, '^([^=]+)=([^;]*)')
     if name and value then
         if value == '' then
-            m.store[name] = nil
+            MiddlewareCookieSession.store[name] = nil
         else
-            m.store[name] = value
+            MiddlewareCookieSession.store[name] = value
         end
     end
 end
 
-function m.call (_args, req)
-    local t = {}
-    for k, v in pairs(m.store) do
+function MiddlewareCookieSession.call (_args: MiddlewareCookieSession, req: Middleware.Request): Middleware.CallRet
+    local t: {string} = {}
+    for k, v in pairs(MiddlewareCookieSession.store) do
         t[#t+1] = k .. '=' .. v
     end
     if #t > 0 then
         req.headers['cookie'] = tconcat(t, '; ')
     end
 
-    return  function (res)
+    return  function (res: Middleware.Response): Middleware.Response
                 local header = res.headers and res.headers['set-cookie']
                 if header then
                     local pos = 1
@@ -51,7 +56,7 @@ function m.call (_args, req)
             end
 end
 
-return m
+return MiddlewareCookieSession
 --
 -- Copyright (c) 2024-2025 Francois Perrad
 --

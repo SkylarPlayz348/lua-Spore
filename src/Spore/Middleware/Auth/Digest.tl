@@ -13,35 +13,49 @@ local gmatch = string.gmatch
 local gsub = string.gsub
 local request = require'Spore.Protocols'.request
 
-local _ENV = nil
-local m = {}
+local type Algo = require'openssl.digest'.Algo
+local type Middleware = require'Spore.Middleware'
 
 --  see RFC-2617
 
-local function base16 (s)
-    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
+local record MiddlewareAuthDigest is Middleware
+    username: string
+    password: string
+    algorithm: string
+    opaque: string
+    qop: string
+    nc: integer
+    nonce: string
+    realm: string
+
+    call: function(args: MiddlewareAuthDigest, req: Middleware.Request): Middleware.CallRet
+    generate_nonce: function(): string
 end
 
-local function digest (algo, s)
+local function base16 (s: string): string
+    return (gsub(s, '.', function (c: string): string return format('%02x', byte(c)) end))
+end
+
+local function digest (algo: Algo, s: string): string
     return openssl_digest(algo):final(s)
 end
 
-function m.generate_nonce ()
+function MiddlewareAuthDigest.generate_nonce (): string
     return format('%08x', time())
 end
 
-local function path_query (uri)
+local function path_query (uri: string): string
     local t = parse(uri)
     return url{ path = t.path, query = t.query }
 end
 
-function m.call (args, req)
+function MiddlewareAuthDigest.call (args: MiddlewareAuthDigest, req: Middleware.Request): Middleware.CallRet
     local function add_header ()
         args.nc = args.nc + 1
         local nc = format('%08X', args.nc)
-        local cnonce = m.generate_nonce()
+        local cnonce = MiddlewareAuthDigest.generate_nonce()
         local uri = path_query(req.url)
-        local ha1, ha2, response
+        local ha1, ha2, response: (string, string, string)
         ha1 = base16(digest('md5', args.username .. ':'
                                 .. args.realm .. ':'
                                 .. args.password))
@@ -80,7 +94,7 @@ function m.call (args, req)
             add_header()
         end
 
-        return  function (res)
+        return  function (res: Middleware.Response): Middleware.Response
             if res.status == 401 and res.headers['www-authenticate'] then
                 for k, v in gmatch(res.headers['www-authenticate'], '(%w+)="([^"]*)"') do
                     args[k] = v
@@ -104,14 +118,14 @@ function m.call (args, req)
                 end
                 args.nc = 0
                 add_header()
-                return request(req)
+                return request(req) as Middleware.Response
             end
             return res
         end
     end
 end
 
-return m
+return MiddlewareAuthDigest
 --
 -- Copyright (c) 2011-2025 Francois Perrad
 --

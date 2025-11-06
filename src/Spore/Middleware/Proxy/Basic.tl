@@ -9,10 +9,18 @@ local assert = assert
 local getenv = os.getenv
 local upper = string.upper
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-local function _env_proxy (scheme)
+local record MiddlewareProxyBasic is Middleware
+    call: function(args: MiddlewareProxyBasic, req: Middleware.Request): Middleware.CallRet
+
+    proxy: string
+    userinfo: string
+    username: string
+    password: string
+end
+
+local function _env_proxy (scheme: string): MiddlewareProxyBasic
     local name = upper(scheme) .. '_PROXY'
     local v = getenv(name)
     assert(v, "no " .. name)
@@ -27,8 +35,8 @@ local function _env_proxy (scheme)
     }
 end
 
-local cache = {}
-local function env_proxy (scheme)
+local cache: {string:MiddlewareProxyBasic} = {}
+local function env_proxy (scheme: string): MiddlewareProxyBasic
     local r = cache[scheme]
     if not r then
         r = _env_proxy(scheme)
@@ -37,7 +45,7 @@ local function env_proxy (scheme)
     return r
 end
 
-function m.call (args, req)
+function MiddlewareProxyBasic.call (args: MiddlewareProxyBasic, req: Middleware.Request): Middleware.CallRet
     local env = req.env
     if not args.proxy then
         args = env_proxy(env.spore.url_scheme)
@@ -48,7 +56,7 @@ function m.call (args, req)
     env.SERVER_NAME = proxy.host
     env.SERVER_PORT = proxy.port
 
-    local userinfo
+    local userinfo: string
     if args.userinfo then
         userinfo = args.userinfo
     elseif args.username and args.password then
@@ -59,7 +67,7 @@ function m.call (args, req)
     end
 end
 
-return m
+return MiddlewareProxyBasic
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

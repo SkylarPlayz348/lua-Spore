@@ -2,15 +2,17 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local type Middleware = require'Spore.Middleware'
 
-local _ENV = nil
-local m = {}
+local record MiddlewareDoNotTrack is Middleware
+    call: function(args: MiddlewareDoNotTrack, req: Middleware.Request): Middleware.CallRet
+end
 
-function m.call (_args, req)
+function MiddlewareDoNotTrack.call (_args: MiddlewareDoNotTrack, req: Middleware.Request): Middleware.CallRet
     req.headers['x-do-not-track'] = '1'
 end
 
-return m
+return MiddlewareDoNotTrack
 --
 -- Copyright (c) 2011-2025 Francois Perrad
 --

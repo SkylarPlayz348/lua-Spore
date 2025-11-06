@@ -5,13 +5,16 @@
 local gettime = require'socket'.gettime  -- See http://lua-users.org/wiki/HiResTimers
 local format = string.format
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-function m.call (_args, _req)
+local record MiddlewareRuntime is Middleware
+    call: function(args: MiddlewareRuntime, req: Middleware.Request): Middleware.CallRet
+end
+
+function MiddlewareRuntime.call (_args: MiddlewareRuntime, _req: Middleware.Request): Middleware.CallRet
     local start_time = gettime()
 
-    return  function (res)
+    return  function (res: Middleware.Response): Middleware.Response
                 local diff = gettime() - start_time
                 local str = format('%.4f', diff)
                 local header = res.headers['x-spore-runtime']
@@ -24,7 +27,7 @@ function m.call (_args, _req)
             end
 end
 
-return m
+return MiddlewareRuntime
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

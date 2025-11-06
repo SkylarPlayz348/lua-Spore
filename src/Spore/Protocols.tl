@@ -8,6 +8,7 @@ local parse = require'socket.url'.parse -- luasocket
 local assert = assert
 local pairs = pairs
 local pcall = pcall
+local require = require
 local tonumber = tonumber
 local tostring = tostring
 local create = coroutine.create
@@ -16,23 +17,76 @@ local open = io.open
 local match = string.match
 local tconcat = table.concat
 
-local protocol, http_request, http_tls, openssl_context
+local type Middleware = require'Spore.Middleware'
+
+local record OpensslContext
+    VERIFY_NONE: integer
+end
+
+local record HttpTls
+    record Context
+        setVerify: function(self: Context, integer)
+    end
+
+    new_client_context: function(): Context
+end
+
+local record HttpRequest
+    record REQUEST
+        record Headers
+            append: function(self: Headers, name: string, value: string)
+            each: function(self: Headers): (function(): string, string)
+            get: function(self: Headers, name: string): string
+            get_comma_separated: function(self: Headers, name: string): string
+            upsert: function(self: Headers, name: string, value: string)
+        end
+
+        record Stream
+            get_body_as_string: function(self: Stream): string
+            get_body_until: function(self: Stream, sep: string, plain: boolean): string
+            shutdown: function(Stream: self)
+        end
+
+        go: function(self: REQUEST): Headers, Stream
+        set_body: function(self: REQUEST, body: string)
+        to_uri: function(self: REQUEST): string
+
+        ctx: HttpTls.Context
+        env: any
+        follow_redirects: boolean
+        headers: Headers
+        tls: boolean
+    end
+
+    new_from_uri: function(uri: string): REQUEST
+end
+
+local record Protocol
+    request: function(Middleware.Request): string, integer, {string:string}, string
+end
+
+local protocol: {string:Protocol}
+local http_request: HttpRequest
+local http_tls: HttpTls
+local openssl_context: OpensslContext
 if pcall(require, 'http.version') then                  -- lua-http
-    http_request = require'http.request'
-    http_tls = require'http.tls'
-    openssl_context = require'openssl.ssl.context'
+    http_request = require'http.request' as HttpRequest
+    http_tls = require'http.tls' as HttpTls
+    openssl_context = require'openssl.ssl.context' as OpensslContext
 else
-    local r, https = pcall(require, 'ssl.https')        -- luasec
+    local r, https = pcall(require, 'ssl.https') as (boolean, Protocol)         -- luasec
     protocol = {
-        http  = require'socket.http',                   -- luasocket
+        http  = require'socket.http' as Protocol,                               -- luasocket
         https = r and https or nil,
     }
 end
 
-local _ENV = nil
-local m = {}
+local record Protocols
+    slurp: function(name: string, debug_: FILE): string
+    request: function(req: Middleware.Request): thread|Middleware.Response
+end
 
-local function slurp (name, debug_)
+local function slurp (name: string, debug_: FILE): string
     local uri = parse(name)
     if not uri.scheme or uri.scheme == 'file' then
         local f, msg = open(uri.path)
@@ -41,7 +95,7 @@ local function slurp (name, debug_)
         f:close()
         return content
     else
-        local res = m.request{
+        local res = Protocols.request{
             env = {
                 spore = {
                     url_scheme = uri.scheme,
@@ -50,15 +104,15 @@ local function slurp (name, debug_)
             },
             method = 'GET',
             url = name,
-        }
+        } as Middleware.Response
         assert(res.status == 200, tostring(res.status) .. " not expected")
-        return res.body
+        return res.body as string
     end
 end
-m.slurp = slurp
+Protocols.slurp = slurp
 
 if protocol then
-    local function request (req)
+    local function request (req: Middleware.Request): Middleware.Response
         local spore = req.env.spore
         local prot = protocol[spore.url_scheme]
         assert(prot, "not protocol " .. spore.url_scheme)
@@ -93,9 +147,9 @@ if protocol then
             body = tconcat(t),
         }
     end
-    m.request = request
+    Protocols.request = request
 else
-    local function request (sreq)
+    local function request (sreq: Middleware.Request): thread|Middleware.Response
         local env = sreq.env
         local spore = env.spore
         local req = http_request.new_from_uri(sreq.url)
@@ -150,7 +204,7 @@ else
             end)
         end
 
-        local status = tonumber(headers:get(':status'))
+        local status = tonumber(headers:get(':status')) as integer
         local h = {}
         for k in headers:each() do
             if k ~= ':status' and not h[k] then
@@ -166,10 +220,10 @@ else
             body = body,
         }
     end
-    m.request = request
+    Protocols.request = request
 end
 
-return m
+return Protocols
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

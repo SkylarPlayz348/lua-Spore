@@ -14,23 +14,87 @@ local checktype = require'Spore'.checktype
 local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
 
-local _ENV = nil
-local m = {}
+local record GoogleDiscovery
+    record API
+        record Parameter
+            -- id: string
+            -- type: string
+            -- description: string
+            -- default: string
+            required: boolean
+            -- deprecated: boolean
+        end
 
-local expected_status = {
+        record Method
+            id: string
+            path: string
+            -- flatPath: string
+            httpMethod: string
+            -- description: string
+            -- deprecated: boolean
+            parameters: {string:Parameter}
+        end
+
+        record Resource
+            methods: {string:Method}
+        end
+
+        -- kind: string
+        -- discoveryVersion: string
+        -- id: string
+        -- name: string
+        -- canonicalName: string
+        version: string
+        -- revision: string
+        title: string
+        description: string
+        documentationLink: string
+        -- protocol: string
+        -- rootUrl: string
+        -- endpoints
+        -- parameters
+        -- auth
+        -- schemas
+        -- methods
+        -- baseUrl: string (deprecated)
+        basePath: string                -- deprecated
+        servicePath: string
+        -- batchPath: string
+        resources: {string:Resource}
+    end
+
+    record Disco is Spore.SPORE
+        record Params
+            api: string
+            version: string
+        end
+
+        record Response
+            body: GoogleDiscovery.API
+            status: integer
+        end
+
+        get: function(self: Disco, api: Params): Response
+    end
+
+    convert: function (gdoc: API): Spore.API
+    new_from_discovery: function(api: string|Disco.Params, opts?: Spore.Options): Spore.SPORE
+end
+
+local expected_status: {string:{integer}} = {
     GET     = { 200, 404 },
     DELETE  = { 204 },
 }
 
-local function convert (gdoc)
-    local meta
+local function convert (gdoc: GoogleDiscovery.API): Spore.API
+    local meta: {string:string}
     local documentation = gdoc.documentationLink
     if documentation then
         meta = {
             documentation = documentation,
         }
     end
-    local spore = {
+    local spore: Spore.API = {
         name = gdoc.title,
         version = gdoc.version,
         description = gdoc.description,
@@ -39,14 +103,14 @@ local function convert (gdoc)
         meta = meta,
     }
 
-    local function populate (resources)
+    local function populate (resources: {string:GoogleDiscovery.API.Resource})
         for _, resource in pairs(resources) do
             if not resource.methods then
-                populate(resource)
+                populate(resource as {string:GoogleDiscovery.API.Resource})
             else
                 for _, meth in pairs(resource.methods) do
                     local methname = gsub(gsub(meth.id, '%w+%.', '', 1), '%.', '_')
-                    local required_params
+                    local required_params: {string}
                     local optional_params = { 'alt', 'fields', 'key', 'prettyPrint', 'userIp' }
                     for pname, param in pairs(meth.parameters or {}) do
                         if param.required then
@@ -76,17 +140,17 @@ local function convert (gdoc)
     populate(gdoc.resources)
     return spore
 end
-m.convert = convert
+GoogleDiscovery.convert = convert
 
-function m.new_from_discovery (api, opts)
+function GoogleDiscovery.new_from_discovery (api: string|GoogleDiscovery.Disco.Params, opts?: Spore.Options): Spore.SPORE
     opts = opts or {}
     checktype('new_from_discovery', 2, opts, 'table')
-    if type(api) == 'string' then
-        local gdoc, _, msg = decode(slurp(api, Spore.debug))
+    if api is string then
+        local gdoc, _, msg = decode(slurp(api, Spore.debug)) as (GoogleDiscovery.API, any, string)
         assert(gdoc, msg)
         return new_from_lua(convert(gdoc), opts, gdoc)
     end
-    if type(api) == 'table' then
+    if api is GoogleDiscovery.Disco.Params then
         local discovery = new_from_lua {
             base_url = 'https://www.googleapis.com/discovery/v1/',
             methods = {
@@ -97,7 +161,7 @@ function m.new_from_discovery (api, opts)
                     expected_status = { 200 },
                 },
             },
-        }
+        } as GoogleDiscovery.Disco
         discovery:enable('Format.JSON')
         local r = discovery:get(api)
         return new_from_lua(convert(r.body), opts)
@@ -106,7 +170,7 @@ function m.new_from_discovery (api, opts)
           .. type(api) .. ")")
 end
 
-return m
+return GoogleDiscovery
 --
 -- Copyright (c) 2011-2025 Francois Perrad
 --

@@ -10,21 +10,25 @@ local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
 local convert = require'Spore.Swagger'.convert
 
-local _ENV = nil
-local m = {}
+local type Swagger = require'Spore.Swagger'
 
-m.convert = convert
+local record OpenAPI
+    convert: function(doc: Swagger.API, tag?: string): Spore.API
+    new_from_swagger: function(api: string, opts?: Spore.Options, tag?: string): Spore.SPORE
+end
 
-function m.new_from_openapi (api, opts, tag)
+OpenAPI.convert = convert
+
+function OpenAPI.new_from_openapi (api: string, opts?: Spore.Options, tag?: string): Spore.SPORE
     opts = opts or {}
     checktype('new_from_openapi', 1, api, 'string')
     checktype('new_from_openapi', 2, opts, 'table')
     checktype('new_from_openapi', 3, tag or '', 'string')
-    local doc = load(slurp(api, Spore.debug))
+    local doc = load(slurp(api, Spore.debug)) as Swagger.API
     return new_from_lua(convert(doc, tag), opts, doc)
 end
 
-return m
+return OpenAPI
 --
 -- Copyright (c) 2024-2025 Francois Perrad
 --

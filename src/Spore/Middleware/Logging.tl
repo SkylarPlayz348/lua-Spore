@@ -3,14 +3,19 @@
 --
 
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-function m.call (args, req)
+local record MiddlewareLogging is Middleware
+    call: function(args: MiddlewareLogging, req: Middleware.Request): Middleware.CallRet
+
+    logger: any
+end
+
+function MiddlewareLogging.call (args: MiddlewareLogging, req: Middleware.Request): Middleware.CallRet
     req.env.sporex.logger = args.logger
 end
 
-return m
+return MiddlewareLogging
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

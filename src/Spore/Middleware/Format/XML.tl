@@ -2,30 +2,35 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
-local type = type
 local find = string.find
 local raises = require'Spore'.raises
 local dump = require'Spore.XML'.dump
 local parse = require'Spore.XML'.parse
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
+local type XML = require'Spore.XML'
 
-m['content-type'] = 'text/xml'
+local record MiddlewareFormatXML is Middleware, XML.Options
+    call: function(args: MiddlewareFormatXML, req: Middleware.Request): Middleware.CallRet
 
-function m.call (args, req)
+    ['content-type']: string
+end
+
+MiddlewareFormatXML['content-type'] = 'text/xml'
+
+function MiddlewareFormatXML.call (args: MiddlewareFormatXML, req: Middleware.Request): Middleware.CallRet
     local spore = req.env.spore
     local payload = spore.payload
-    if payload and type(payload) == 'table' then
-        spore.payload = dump(payload, args)
-        req.headers['content-type'] = m['content-type']
+    if payload and payload is {string:any} then
+        spore.payload = dump(payload as XML.Simple, args)
+        req.headers['content-type'] = MiddlewareFormatXML['content-type']
     end
-    req.headers['accept'] = m['content-type']
+    req.headers['accept'] = MiddlewareFormatXML['content-type']
 
-    return  function (res)
+    return  function (res: Middleware.Response): Middleware.Response
                 local header = res.headers and res.headers['content-type']
                 local body = res.body
-                if header and find(header, m['content-type'], 1, true) and type(body) == 'string' then
+                if header and find(header, MiddlewareFormatXML['content-type'], 1, true) and body is string then
                     local r, msg = parse(body, args)
                     if r then
                         res.body = r
@@ -43,7 +48,7 @@ function m.call (args, req)
             end
 end
 
-return m
+return MiddlewareFormatXML
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

@@ -12,7 +12,7 @@ local setmetatable = setmetatable
 local tonumber = tonumber
 local tostring = tostring
 local type = type
-local unpack = table.unpack or unpack
+local unpack = table.unpack
 local resume = coroutine.resume
 local yield = coroutine.yield
 local stderr = io.stderr
@@ -22,38 +22,105 @@ local request = require'Spore.Protocols'.request
 local slurp = require'Spore.Protocols'.slurp
 local Request = require'Spore.Request'.new
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-local function raises (response, reason)
-    local ex = { response = response, reason = reason }
-    local mt = { __tostring = function (self) return self.reason end }
+local record Spore
+    interface SPORE
+        type Cond = function(req?: Middleware.Request): boolean
+
+        enable_if: function(self: SPORE, cond: Cond, mw: string, args?: Middleware)
+        enable: function(self: SPORE, mw: string, args?: Middleware)
+        reset_middlewares: function(self: SPORE)
+        _src: any
+    end
+
+    record API
+        name: string
+        description: string
+        authority: string
+        base_url: string
+        formats: {string}
+        version: string
+        authentication: boolean
+        methods: {string:Middleware.Env.Method}
+        unattended_params: boolean
+        expected_status: {integer}
+        meta: {string:string}
+    end
+
+    record Options
+        base_url: string
+        formats: {string}
+        authentication: boolean
+        unattended_params: boolean
+        expected_status: {integer}
+    end
+
+    raises: function(response: Middleware.Response, reason: string)
+    checktype: function(caller: string, narg: integer, arg: any, tname: string)
+    new_from_lua: function(spec: API, opts?: Options, src?: any): SPORE
+    new_from_string: function(...: string|Options): SPORE
+    new_from_spec: function(...: string|Options): SPORE
+    methname_modifier: function(string): string
+    debug: FILE
+    errors: FILE
+
+    _NAME: string
+    _VERSION: string
+    _DESCRIPTION: string
+    _COPYRIGHT: string
+end
+
+local record Impl is Spore.SPORE
+    type Params = {integer|string:any}
+
+    _http_request: function(self: Impl, env: Middleware.Env): thread|Middleware.Response
+    _wrap: function(self: Impl, name: string, method: Middleware.Env.Method, prms: Params): thread|Middleware.Response
+
+    record MIDDLEWARE
+        cond: Spore.SPORE.Cond
+        code: function(req: Middleware.Request): Middleware.CallRet
+    end
+
+    _middlewares: {MIDDLEWARE}
+    _early_validate: boolean
+end
+
+local type METHOD = function(Impl, Impl.Params): thread|Middleware.Response
+local type ALT = {string:METHOD}
+
+local record Exception
+    response: Middleware.Response
+    reason: string
+end
+
+local function raises (response: Middleware.Response, reason: string)
+    local ex: Exception = { response = response, reason = reason }
+    local mt = { __tostring = function (self: Exception): string return self.reason end }
     error(setmetatable(ex, mt))
 end
-m.raises = raises
+Spore.raises = raises
 
-local function checktype (caller, narg, arg, tname)
+local function checktype (caller: string, narg: integer, arg: any, tname: string)
     assert(type(arg) == tname, "bad argument #" .. tostring(narg) .. " to "
           .. caller .. " (" .. tname .. " expected, got " .. type(arg) .. ")")
 end
-m.checktype = checktype
+Spore.checktype = checktype
 
-local mt = {}
-
-local function _enable_if (self, cond, mw, args)
+local function _enable_if (self: Impl, cond: Spore.SPORE.Cond, mw: string, args: Middleware)
     if not match(mw, '^Spore%.Middleware%.') then
         mw = 'Spore.Middleware.' .. mw
     end
-    local _m = require(mw)
+    local _m = require(mw) as Middleware
     assert(type(_m.call) == 'function', mw .. " without a function call")
     local t = self._middlewares
     t[#t+1] = {
         cond = cond,
-        code = function (req)
+        code = function (req: Middleware.Request): Middleware.CallRet
             local res = _m.call(args, req)
-            if type(res) == 'thread' then
+            if res is thread then
                 yield()
-                res = select(2, resume(res))
+                res = select(2, resume(res)) as Middleware.CallRet
             end
             return res
         end,
@@ -63,7 +130,7 @@ local function _enable_if (self, cond, mw, args)
     end
 end
 
-function mt:enable_if (cond, mw, args)
+function Impl:enable_if (cond: Spore.SPORE.Cond, mw: string, args?: Middleware)
     checktype('enable_if', 2, cond, 'function')
     checktype('enable_if', 3, mw, 'string')
     args = args or {}
@@ -71,30 +138,30 @@ function mt:enable_if (cond, mw, args)
     _enable_if(self, cond, mw, args)
 end
 
-function mt:enable (mw, args)
+function Impl:enable (mw: string, args?: Middleware)
     checktype('enable', 2, mw, 'string')
     args = args or {}
     checktype('enable', 3, args, 'table')
-    _enable_if(self, function () return true end, mw, args)
+    _enable_if(self, function (): boolean return true end, mw, args)
 end
 
-function mt:reset_middlewares ()
+function Impl:reset_middlewares ()
     self._middlewares = {}
     self._early_validate = true
 end
 
-function mt:_http_request (env)
+function Impl:_http_request (env: Middleware.Env): thread|Middleware.Response
     local req = Request(env)
     local callbacks = {}
-    local response
+    local response: thread|Middleware.Response
     local middlewares = self._middlewares
     for i = 1, #middlewares do
         local mw = middlewares[i]
         if mw.cond(req) then
             local res = mw.code(req)
-            if type(res) == 'function' then
+            if res is function(Middleware.Response): Middleware.Response then
                 callbacks[#callbacks+1] = res
-            elseif type(res) == 'table' then
+            elseif res is Middleware.Response then
                 if res.status == 599 then
                     return res
                 end
@@ -110,7 +177,7 @@ function mt:_http_request (env)
     end
 
     for i = #callbacks, 1, -1 do
-        if type(response) == 'table' then
+        if response is Middleware.Response then
             local cb = callbacks[i]
             response = cb(response)
         end
@@ -119,19 +186,19 @@ function mt:_http_request (env)
     return response
 end
 
-function mt:_wrap (name, method, prms)
+function Impl:_wrap (name: string, method: Middleware.Env.Method, prms: Impl.Params): thread|Middleware.Response
     prms = prms or {}
     checktype(name, 2, prms, 'table')
-    local params = {}
+    local params: {string:any} = {}
     for k, v in pairs(prms) do
-        if type(k) == 'number' then
+        if k is integer then
             v = tostring(v)
-            params[v] = v
+            params[v as string] = v
         else
             params[tostring(k)] = v
         end
     end
-    local payload = params.spore_payload or params.payload
+    local payload = (params.spore_payload or params.payload) as {string:any}
     params.spore_payload = nil
     params.payload = nil
     if method.payload then
@@ -147,7 +214,7 @@ function mt:_wrap (name, method, prms)
     local path_info = (base_url.path or '') .. (path_url.path or '')
     path_info = gsub(path_info, '//', '/')
 
-    local env = {
+    local env: Middleware.Env = {
         REQUEST_METHOD  = method.method,
         SERVER_NAME     = base_url.host,
         SERVER_PORT     = base_url.port,
@@ -164,21 +231,21 @@ function mt:_wrap (name, method, prms)
             form_data       = method['form-data'],
             headers         = method.headers,
             payload         = payload,
-            errors          = m.errors or stderr,
-            debug           = m.debug,
+            errors          = Spore.errors or stderr,
+            debug           = Spore.debug,
             url_scheme      = base_url.scheme,
             format          = method.formats,
             early_validate  = self._early_validate,
         },
         sporex = {},
     }
-    if method.deprecated and m.debug then
-        m.debug:write(name, " is deprecated\n")
+    if method.deprecated and Spore.debug then
+        Spore.debug:write(name, " is deprecated\n")
     end
     local response = self:_http_request(env)
 
     local expected_status = method.expected_status
-    if expected_status and type(response) == 'table' then
+    if expected_status and response is Middleware.Response then
         local status = response.status
         local found = false
         for i = 1, #expected_status do
@@ -188,10 +255,10 @@ function mt:_wrap (name, method, prms)
             end
         end
         if not found then
-            if m.errors then
+            if Spore.errors then
                 local req = response.request
-                m.errors:write(req.method, " ", req.url, "\n")
-                m.errors:write(status, "\n")
+                Spore.errors:write(req.method, " ", req.url, "\n")
+                Spore.errors:write(status, "\n")
             end
             raises(response, tostring(status) .. ' not expected')
         end
@@ -199,19 +266,19 @@ function mt:_wrap (name, method, prms)
     return response
 end
 
-local function new ()
-    local obj = {
+local function new (): Spore.SPORE
+    local obj: Impl = {
         _early_validate = true,
         _middlewares = {}
     }
-    return setmetatable(obj, { __index = mt })
+    return setmetatable(obj, { __index = Impl })
 end
 
-local function populate (obj, spec, opts)
+local function populate (obj: Spore.SPORE, spec: Spore.API, opts: Spore.Options)
     assert(spec.methods, "no method in spec")
-    local methname_modifier = m.methname_modifier
+    local methname_modifier = Spore.methname_modifier
     for k, v in pairs(spec.methods) do
-        if type(methname_modifier) == 'function' then
+        if methname_modifier is function(string): string then
             k = methname_modifier(k)
         end
         v.authentication = opts.authentication or v.authentication or spec.authentication
@@ -219,7 +286,7 @@ local function populate (obj, spec, opts)
         v.expected_status = opts.expected_status or v.expected_status or spec.expected_status
         v.formats = opts.formats or v.formats or spec.formats
         v.unattended_params = opts.unattended_params or v.unattended_params or spec.unattended_params
-        assert(obj[k] == nil, k .. " duplicated")
+        assert((obj as ALT)[k] == nil, k .. " duplicated")
         assert(v.method, k .. " without field method")
         assert(v.path, k .. " without field path")
         assert(type(v.expected_status or {}) == 'table', "expected_status of " .. k .. " is not an array")
@@ -237,13 +304,13 @@ local function populate (obj, spec, opts)
             assert(not v['form-data'], "payload and form-data are exclusive")
             assert(not v.payload, "payload and required_payload|optional_payload are exclusive")
         end
-        obj[k] =  function (self, prms)
+        (obj as ALT)[k] =  function (self: Impl, prms: Impl.Params): thread|Middleware.Response
                       return self:_wrap(k, v, prms)
                   end
     end
 end
 
-local function new_from_lua (spec, opts, src)
+local function new_from_lua (spec: Spore.API, opts?: Spore.Options, src?: any): Spore.SPORE
     opts = opts or {}
     checktype('new_from_lua', 1, spec, 'table')
     checktype('new_from_lua', 2, opts, 'table')
@@ -252,15 +319,15 @@ local function new_from_lua (spec, opts, src)
     obj._src = src
     return obj
 end
-m.new_from_lua = new_from_lua
+Spore.new_from_lua = new_from_lua
 
-local function new_from_string (...)
-    local args = {...}
-    local opts = {}
-    local nb
+local function new_from_string (...: string|Spore.Options): Spore.SPORE
+    local args: {string|Spore.Options} = {...}
+    local opts: Spore.Options = {}
+    local nb: integer
     for i = 1, #args do
         local arg = args[i]
-        if i > 1 and type(arg) == 'table' then
+        if i > 1 and arg is Spore.Options then
             opts = arg
             break
         end
@@ -270,37 +337,37 @@ local function new_from_string (...)
 
     local obj = new()
     for i = 1, nb do
-        local spec, _, msg = decode(args[i])
+        local spec, _, msg = decode(args[i] as string) as (Spore.API, any, string)
         assert(spec, msg)
         populate(obj, spec, opts)
     end
     return obj
 end
-m.new_from_string = new_from_string
+Spore.new_from_string = new_from_string
 
-local function new_from_spec (...)
-    local args = {...}
-    local opts = {}
-    local t = {}
+local function new_from_spec (...: string|Spore.Options): Spore.SPORE
+    local args: {string|Spore.Options} = {...}
+    local opts: Spore.Options = {}
+    local t: {string|Spore.Options} = {}
     for i = 1, #args do
         local arg = args[i]
-        if i > 1 and type(arg) == 'table' then
+        if i > 1 and arg is Spore.Options then
             opts = arg
             break
         end
         checktype('new_from_spec', i, arg, 'string')
-        t[#t+1] = slurp(arg, m.debug)
+        t[#t+1] = slurp(arg as string, Spore.debug)
     end
     t[#t+1] = opts
     return new_from_string(unpack(t))
 end
-m.new_from_spec = new_from_spec
+Spore.new_from_spec = new_from_spec
 
-m._NAME = ...
-m._VERSION = '0.4.2'
-m._DESCRIPTION = "lua-Spore : a generic ReST client"
-m._COPYRIGHT = "Copyright (c) 2010-2025 Francois Perrad"
-return m
+Spore._NAME = ...
+Spore._VERSION = '0.4.2'
+Spore._DESCRIPTION = "lua-Spore : a generic ReST client"
+Spore._COPYRIGHT = "Copyright (c) 2010-2025 Francois Perrad"
+return Spore
 --
 -- This library is licensed under the terms of the MIT/X11 license,
 -- like Lua itself.

@@ -4,28 +4,32 @@
 
 local decode = require'dkjson'.decode
 local encode = require'dkjson'.encode
-local type = type
 local find = string.find
 local raises = require'Spore'.raises
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-m['content-type'] = 'application/json'
+local record MiddlewareFormatJSON is Middleware
+    call: function(args: MiddlewareFormatJSON, req: Middleware.Request): Middleware.CallRet
 
-function m.call (_args, req)
+    ['content-type']: string
+end
+
+MiddlewareFormatJSON['content-type'] = 'application/json'
+
+function MiddlewareFormatJSON.call (_args: MiddlewareFormatJSON, req: Middleware.Request): Middleware.CallRet
     local spore = req.env.spore
     local payload = spore.payload
-    if payload and type(payload) == 'table' then
+    if payload and payload is {string:any} then
         spore.payload = encode(payload)
-        req.headers['content-type'] = m['content-type']
+        req.headers['content-type'] = MiddlewareFormatJSON['content-type']
     end
-    req.headers['accept'] = m['content-type']
+    req.headers['accept'] = MiddlewareFormatJSON['content-type']
 
-    return  function (res)
+    return  function (res: Middleware.Response): Middleware.Response
                 local header = res.headers and res.headers['content-type']
                 local body = res.body
-                if header and find(header, m['content-type'], 1, true) and type(body) == 'string' then
+                if header and find(header, MiddlewareFormatJSON['content-type'], 1, true) and body is string then
                     local r, _, msg = decode(body)
                     if r then
                         res.body = r
@@ -43,7 +47,7 @@ function m.call (_args, req)
             end
 end
 
-return m
+return MiddlewareFormatJSON
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

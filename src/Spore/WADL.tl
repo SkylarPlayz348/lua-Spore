@@ -17,24 +17,81 @@ local new_from_lua = require'Spore'.new_from_lua
 local slurp = require'Spore.Protocols'.slurp
 local parse = require'Spore.XML'.parse
 
-local _ENV = nil
-local m = {}
+local record WADL
+    record API
+        record Param
+            -- id
+            name: string
+            style: string
+            -- type
+            -- default
+            -- path
+            required: string
+            -- repeating
+            -- fixed
+        end
 
-local function convert_uri_template (uri)
+        record Request
+            -- doc
+            -- representation
+            param: {Param}
+        end
+
+        record Response
+            status: string
+            -- doc
+            -- representation
+            -- param
+        end
+
+        record Method
+            name: string
+            id: string
+            -- doc
+            request: {Request}
+            response: {Response}
+        end
+
+        record Resource
+            -- id
+            path: string
+            -- type
+            -- queryType
+            -- doc
+            -- param
+            method: {Method}
+            resource: {Resource}
+        end
+
+        record Resources
+            base: string
+            resource: {Resource}
+        end
+
+        -- doc
+        -- gramars
+        resources: {Resources}
+        method: {Method}
+    end
+
+    convert: function(doc: string): Spore.API
+    new_from_wadl: function(name: string, opts?: Spore.Options): Spore.SPORE
+end
+
+local function convert_uri_template (uri: string): string
     -- see RFC 6570
     return (gsub(uri, '{([%w_]+)}', ':%1'))
 end
 
-local function convert (doc)
-    local wadl = assert(parse(doc))
-    wadl = assert(wadl.application)
-    local base_url
-    local spore = {
+local function convert (doc: string): Spore.API
+    local wadl = assert(assert(parse(doc)).application as WADL.API)
+    local base_url: string
+    local spore: Spore.API = {
         methods = {},
     }
 
-    local function get_params (params, required_prm, optional_prm)
-        local function clone (t)
+    local function get_params (params: {WADL.API.Param}, required_prm: {string}, optional_prm: {string}): {string}, {string}
+        local function clone (t: {string}): {string}
             if t then
                 local r = {}
                 for i = 1, #t do
@@ -65,7 +122,7 @@ local function convert (doc)
         return required_params, optional_params
     end -- get_params
 
-    local function populate (methods, path, required_prm, optional_prm)
+    local function populate (methods: {WADL.API.Method}, path?: string, required_prm?: {string}, optional_prm?: {string})
         path = path and convert_uri_template(path)
         for _, meth in ipairs(methods or {}) do
             local methname = assert(meth.id, "method name missing")
@@ -73,14 +130,14 @@ local function convert (doc)
             local request = meth.request and meth.request[1]
             local params = request and request.param
             local required_params, optional_params = get_params(params, required_prm, optional_prm)
-            local expected_status
+            local expected_status: {integer}
             for _, response in ipairs(meth.response or {}) do
                 local status = response.status
                 if status then
                     if not expected_status then
                         expected_status = {}
                     end
-                    expected_status[#expected_status+1] = tonumber(status)
+                    expected_status[#expected_status+1] = tonumber(status) as integer
                 end
             end
             spore.methods[methname] = {
@@ -97,7 +154,7 @@ local function convert (doc)
         end
     end -- populate
 
-    local function walk (resource, required_prm, optional_prm)
+    local function walk (resource: {WADL.API.Resource}, required_prm?: {string}, optional_prm?: {string})
         for _, _resource in ipairs(resource or {}) do
             local required_params, optional_params = get_params({}, required_prm, optional_prm)
             walk(_resource.resource, required_params, optional_params)
@@ -114,9 +171,9 @@ local function convert (doc)
 
     return spore
 end
-m.convert = convert
+WADL.convert = convert
 
-function m.new_from_wadl (name, opts)
+function WADL.new_from_wadl (name: string, opts?: Spore.Options): Spore.SPORE
     opts = opts or {}
     checktype('new_from_wadl', 1, name, 'string')
     checktype('new_from_wadl', 2, opts, 'table')
@@ -124,7 +181,7 @@ function m.new_from_wadl (name, opts)
     return new_from_lua(convert(content), opts)
 end
 
-return m
+return WADL
 --
 -- Copyright (c) 2012-2025 Francois Perrad
 --

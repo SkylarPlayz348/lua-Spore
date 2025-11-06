@@ -2,17 +2,21 @@
 -- lua-Spore : <https://fperrad.frama.io/lua-Spore/>
 --
 
+local type Middleware = require'Spore.Middleware'
 
-local _ENV = nil
-local m = {}
+local record MiddlewareUserAgent is Middleware
+    call: function(args: MiddlewareUserAgent, req: Middleware.Request): Middleware.CallRet
 
-function m.call (args, req)
+    useragent: string
+end
+
+function MiddlewareUserAgent.call (args: MiddlewareUserAgent, req: Middleware.Request): Middleware.CallRet
     if args.useragent then
         req.headers['user-agent'] = args.useragent
     end
 end
 
-return m
+return MiddlewareUserAgent
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

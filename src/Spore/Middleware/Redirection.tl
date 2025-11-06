@@ -7,12 +7,17 @@ local parse = require'socket.url'.parse
 local url = require'socket.url'.build
 local request = require'Spore.Protocols'.request
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-m.max_redirect = 5
+local record MiddlewareRedirection is Middleware
+    call: function(args: MiddlewareRedirection, req: Middleware.Request): Middleware.CallRet
 
-function m.call (_args, req)
+    max_redirect: integer
+end
+
+MiddlewareRedirection.max_redirect = 5
+
+function MiddlewareRedirection.call (_args: MiddlewareRedirection, req: Middleware.Request): Middleware.CallRet
     local redirect_status = {
         [301] = true,  -- Moved Permanently
         [302] = true,  -- Found (Moved Temporarily)
@@ -21,8 +26,8 @@ function m.call (_args, req)
     }
     local nredirect = 0
 
-    return  function (res)
-                while nredirect < m.max_redirect do
+    return  function (res: Middleware.Response): Middleware.Response
+                while nredirect < MiddlewareRedirection.max_redirect do
                     local location = res.headers and res.headers['location']
                     local status = res.status
                     if location and redirect_status[status] then
@@ -39,7 +44,7 @@ function m.call (_args, req)
                             req.env.spore.url_scheme = parse(location).scheme
                         end
                         req.headers['cookie'] = nil
-                        res = request(req)
+                        res = request(req) as Middleware.Response
                         nredirect = nredirect + 1
                     else
                         break
@@ -49,7 +54,7 @@ function m.call (_args, req)
             end
 end
 
-return m
+return MiddlewareRedirection
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

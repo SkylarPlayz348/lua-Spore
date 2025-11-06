@@ -20,37 +20,60 @@ local tsort = table.sort
 local escape = require 'Spore.Request'.escape
 local request = require 'Spore.Protocols'.request
 
-local _ENV = nil
-local m = {}
-
 --[[
         Homepage: https://oauth.net/
 
         RFC 5849 : The OAuth 1.0 Protocol
 --]]
 
-local function base16 (s)
-    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
+local type Algo = require'openssl.hmac'.Algo
+local type Middleware = require'Spore.Middleware'
+
+local record OParams
+    oauth_callback: string
+    oauth_consumer_key: string
+    oauth_nonce: string
+    oauth_signature_method: string
+    oauth_timestamp: string
+    oauth_token: string
+    oauth_verifier: string
 end
 
-local function hmac (algo, s, key)
+local record MiddlewareAuthOAuth is Middleware
+    call: function(args: MiddlewareAuthOAuth, req: Middleware.Request): Middleware.CallRet
+
+    oauth_callback: string
+    oauth_consumer_key: string
+    oauth_consumer_secret: string
+    oauth_signature_method: string
+    oauth_token: string
+    oauth_token_secret: string
+    oauth_verifier: string
+    realm: string
+end
+
+local function base16 (s: string): string
+    return (gsub(s, '.', function (c: string): string return format('%02x', byte(c)) end))
+end
+
+local function hmac (algo: Algo, s: string, key: string): string
     return openssl_hmac(key, algo):final(s)
 end
 
-function m.generate_timestamp ()
+function MiddlewareAuthOAuth.generate_timestamp (): string
     return tostring(time())
 end
 
-function m.generate_nonce ()
+function MiddlewareAuthOAuth.generate_nonce (): string
     return base16(hmac('sha1', tostring(random()) .. 'random' .. tostring(time()), 'keyyyy'))
 end
 
-function m.call (args, req)
+function MiddlewareAuthOAuth.call (args: MiddlewareAuthOAuth, req: Middleware.Request): Middleware.CallRet
     local env = req.env
     local spore = env.spore
-    local oparams
+    local oparams: OParams
 
-    local function base_string ()
+    local function base_string (): string
         local query_keys, query_vals = {}, {}
         local query_string = env.QUERY_STRING
         if query_string then
@@ -60,7 +83,7 @@ function m.call (args, req)
             end
         end
         local payload = spore.payload
-        if payload then
+        if payload and payload is string then
             local ct = req.headers['content-type']
             if not ct or ct == 'application/x-www-form-urlencoded' then
                 for k, v in gmatch(payload, '([^=&]+)=?([^&]*)&?') do
@@ -85,7 +108,7 @@ function m.call (args, req)
             path    = env.PATH_INFO,
             -- no query
         }
-        for k, v in pairs(oparams) do
+        for k, v in pairs(oparams as {string:string}) do
             query_keys[#query_keys+1] = k
             query_vals[k] = v
         end
@@ -112,19 +135,19 @@ function m.call (args, req)
         if not oparams.oauth_token then
             oparams.oauth_callback  = args.oauth_callback or 'oob'      -- out-of-band
         end
-        for k, v in pairs(oparams) do
+        for k, v in pairs(oparams as {string:string}) do
             oparams[k] = escape(v)
         end
 
         req:finalize()
 
         local signature_key = escape(args.oauth_consumer_secret) .. '&' .. escape(args.oauth_token_secret or '')
-        local oauth_signature
+        local oauth_signature: string
         if args.oauth_signature_method == 'PLAINTEXT' then
             oauth_signature = escape(signature_key)
         else
-            oparams.oauth_timestamp = m.generate_timestamp()
-            oparams.oauth_nonce = m.generate_nonce()
+            oparams.oauth_timestamp = MiddlewareAuthOAuth.generate_timestamp()
+            oparams.oauth_nonce = MiddlewareAuthOAuth.generate_nonce()
             local oauth_signature_base_string = base_string()
             if oparams.oauth_signature_method == 'HMAC-SHA1' then
                 local hmac_binary = hmac('sha1', oauth_signature_base_string, signature_key)
@@ -163,7 +186,7 @@ function m.call (args, req)
     end
 end
 
-return m
+return MiddlewareAuthOAuth
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

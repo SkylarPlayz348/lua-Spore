@@ -22,7 +22,7 @@ local record mime
    wrap: function(string, integer): Filter
    wrap: function(Encoding): Filter
 
-   b64: function(string, string): string, string
+   b64: function(string, ? string): string, string
 
    dot: function(integer, string): string, integer
 

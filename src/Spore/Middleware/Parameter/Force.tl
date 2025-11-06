@@ -4,19 +4,22 @@
 
 local pairs = pairs
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-m.early_validate = false
+local record MiddlewareParameterForce is Middleware
+    call: function(args: MiddlewareParameterForce, req: Middleware.Request): Middleware.CallRet
+end
 
-function m.call (args, req)
+MiddlewareParameterForce.early_validate = false
+
+function MiddlewareParameterForce.call (args: MiddlewareParameterForce, req: Middleware.Request): Middleware.CallRet
     local params = req.env.spore.params
-    for k, v in pairs(args) do
+    for k, v in pairs(args as {string:any}) do
         params[k] = v
     end
 end
 
-return m
+return MiddlewareParameterForce
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

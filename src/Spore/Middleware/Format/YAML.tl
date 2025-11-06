@@ -5,31 +5,35 @@
 local dump = require'lyaml'.dump
 local load = require'lyaml'.load
 local pcall = pcall
-local type = type
 local find = string.find
 local raises = require'Spore'.raises
 
-local _ENV = nil
-local m = {}
+local type Middleware = require'Spore.Middleware'
 
-m['content-type'] = 'text/x-yaml'
+local record MiddlewareFormatYAML is Middleware
+    call: function(args: MiddlewareFormatYAML, req: Middleware.Request): Middleware.CallRet
 
-function m.call (_args, req)
+    ['content-type']: string
+end
+
+MiddlewareFormatYAML['content-type'] = 'text/x-yaml'
+
+function MiddlewareFormatYAML.call (_args: MiddlewareFormatYAML, req: Middleware.Request): Middleware.CallRet
     local spore = req.env.spore
     local payload = spore.payload
-    if payload and type(payload) == 'table' then
+    if payload and payload is {string:any} then
         spore.payload = dump({ payload })
-        req.headers['content-type'] = m['content-type']
+        req.headers['content-type'] = MiddlewareFormatYAML['content-type']
     end
-    req.headers['accept'] = m['content-type']
+    req.headers['accept'] = MiddlewareFormatYAML['content-type']
 
-    return  function (res)
+    return  function (res: Middleware.Response): Middleware.Response
                 local header = res.headers and res.headers['content-type']
                 local body = res.body
-                if header and find(header, m['content-type'], 1, true) and type(body) == 'string' then
+                if header and find(header, MiddlewareFormatYAML['content-type'], 1, true) and body is string then
                     local r, msg = pcall(function ()
                         res.body = load(body)
-                    end)
+                    end) as (boolean, string)
                     if not r then
                         if spore.errors then
                             spore.errors:write(msg)
@@ -44,7 +48,7 @@ function m.call (_args, req)
             end
 end
 
-return m
+return MiddlewareFormatYAML
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

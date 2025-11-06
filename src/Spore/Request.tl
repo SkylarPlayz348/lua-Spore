@@ -10,7 +10,6 @@ local pairs = pairs
 local require = require
 local setmetatable = setmetatable
 local tostring = tostring
-local unpack = table.unpack or unpack
 local random = math.random
 local byte = string.byte
 local char = string.char
@@ -20,19 +19,28 @@ local lower = string.lower
 local match = string.match
 local sub = string.sub
 local tconcat = table.concat
+local unpack = table.unpack
 local slurp = require'Spore.Protocols'.slurp
 
 if _VERSION < 'Lua 5.4' then
     math.randomseed(os.time())
 end
 
-local _ENV = nil
-local m = {}
-local mt = {}
+local type Middleware = require'Spore.Middleware'
 
-m.redirect = false
+local record Request
+    redirect: boolean
 
-local function validate (spore)
+    record REQUEST is Middleware.Request
+    end
+
+    new: function(env: Middleware.Env): REQUEST
+    escape: function(s: string): string
+end
+
+Request.redirect = false
+
+local function validate (spore: Middleware.Env.Spore)
     local caller = spore.caller
     local method = spore.method
     local params = spore.params
@@ -43,7 +51,7 @@ local function validate (spore)
     if payload then
         assert(method.required_payload
             or method.optional_payload
-            or method.payload, "payload is not expected for method " .. caller)
+            or (method.payload as boolean), "payload is not expected for method " .. caller)
     end
 
     local required_params = method.required_params or {}
@@ -77,39 +85,39 @@ local function validate (spore)
     end
 end
 
-function m.new (env)
+function Request.new (env: Middleware.Env): Request.REQUEST
     local spore = env.spore
     if spore.early_validate then
         validate(spore)
     end
-    local obj = {
+    local obj: Request.REQUEST = {
         env = env,
-        redirect = m.redirect,
+        redirect = Request.redirect,
         headers = {
             ['user-agent'] = env.HTTP_USER_AGENT,
         },
     }
-    return setmetatable(obj, { __index = mt })
+    return setmetatable(obj, { __index =  Request.REQUEST })
 end
 
-local function escape (s)
+local function escape (s: string): string
     -- see RFC 3986 & RFC 5849
     -- unreserved
-    return (gsub(s, '[^-._~%w]', function(c)
+    return (gsub(s, '[^-._~%w]', function(c: string): string
         return format('%%%02X', byte(c))
     end))
 end
-m.escape = escape
+Request.escape = escape
 
-local function escape_path (s)
+local function escape_path (s: string): string
     -- see RFC 3986
     -- unreserved + slash
-    return (gsub(s, '[^-._~%w/]', function(c)
+    return (gsub(s, '[^-._~%w/]', function(c: string): string
         return format('%%%02X', byte(c))
     end))
 end
 
-local function boundary (size)
+local function boundary (size: integer): string
     local t = {}
     for _ = 1, 3 * size do
         t[#t+1] = random(256) - 1
@@ -117,7 +125,7 @@ local function boundary (size)
     return (gsub(base64(char(unpack(t))), '%W', 'X'))
 end
 
-local function _form_data (data, debug_)
+local function _form_data (data: {string:string}, debug_: FILE): string, string
     local p = {}
     for k, v in pairs(data) do
         if sub(v, 1, 1) == '@' then
@@ -148,8 +156,8 @@ local function _form_data (data, debug_)
     return tconcat(t), b
 end
 
-function mt:finalize ()
-    local function gsub2 (s, patt1, patt2, repl)
+function Request.REQUEST:finalize ()
+    local function gsub2 (s: string, patt1: string, patt2: string, repl: string): string, integer
         repl = gsub(repl, '%%', '%%%%')
         local r, n = gsub(s, patt1, repl)
         if n == 0 then
@@ -187,11 +195,11 @@ function mt:finalize ()
         v = tostring(v)
         local patt = ':' .. k
         local patt6570 = '{' .. k .. '}'        -- see RFC 6570
-        local n
-        path_info, n = gsub2(path_info, patt, patt6570, escape_path(v))
+        local n: integer
+        path_info, n = gsub2(path_info, patt, patt6570, escape_path(v as string))
         for kk, vv in pairs(form_data) do
-            local nn
-            vv, nn = gsub2(vv, patt, patt6570, v)
+            local nn: integer
+            vv, nn = gsub2(vv, patt, patt6570, v as string)
             if nn > 0 then
                 form_data[kk] = vv
                 form[kk] = vv
@@ -199,8 +207,8 @@ function mt:finalize ()
             end
         end
         for kk, vv in pairs(headers) do
-            local nn
-            vv, nn = gsub2(vv, patt, patt6570, v)
+            local nn: integer
+            vv, nn = gsub2(vv, patt, patt6570, v as string)
             if nn > 0 then
                 headers[kk] = vv
                 self.headers[kk] = vv
@@ -213,7 +221,7 @@ function mt:finalize ()
             end
         end
         if n == 0 then
-            query[#query+1] = escape(k) .. '=' .. escape(v)
+            query[#query+1] = escape(k) .. '=' .. escape(v as string)
         end
     end
     if #query > 0 then
@@ -226,11 +234,11 @@ function mt:finalize ()
     end
     self.method = env.REQUEST_METHOD
 
-    payload = spore.payload
-    if payload then
-        self.headers['content-length'] = tostring(#payload)
+    local spayload = spore.payload as string
+    if spayload then
+        self.headers['content-length'] = tostring(#spayload)
         self.headers['content-type'] = self.headers['content-type'] or 'application/x-www-form-urlencoded'
-        spore.body = payload
+        spore.body = spayload
     end
 
     if next(form) then
@@ -249,7 +257,7 @@ function mt:finalize ()
     }
 end
 
-return m
+return Request
 --
 -- Copyright (c) 2010-2025 Francois Perrad
 --

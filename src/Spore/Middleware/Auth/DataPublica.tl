@@ -18,25 +18,31 @@ local tconcat = table.concat
 local tsort = table.sort
 local request = require'Spore.Protocols'.request
 
-local _ENV = nil
-local m = {}
+local type Algo = require'openssl.digest'.Algo
+local type Middleware = require'Spore.Middleware'
 
-m.early_validate = false
-
-local function base16 (s)
-    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
+local record MiddlewareAuthDataPublica is Middleware
+    call: function(args: MiddlewareAuthDataPublica, req: Middleware.Request): Middleware.CallRet
+    key: string
+    password: string
 end
 
-local function digest (algo, s)
+MiddlewareAuthDataPublica.early_validate = false
+
+local function base16 (s: string): string
+    return (gsub(s, '.', function (c: string): string return format('%02x', byte(c)) end))
+end
+
+local function digest (algo: Algo, s: string): string
     return openssl_digest(algo):final(s)
 end
 
-function m.call (args, req)
+function MiddlewareAuthDataPublica.call (args: MiddlewareAuthDataPublica, req: Middleware.Request): Middleware.CallRet
     local env = req.env
     local spore = env.spore
     local params = spore.params
 
-    local function get_string_to_sign ()
+    local function get_string_to_sign (): string
         local u = parse(req.url)
         u.query = nil
         local t = { url(u) }            -- url without query
@@ -69,7 +75,7 @@ function m.call (args, req)
     end
 end
 
-return m
+return MiddlewareAuthDataPublica
 
 --
 -- Copyright (c) 2012-2025 Francois Perrad

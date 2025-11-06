@@ -21,30 +21,38 @@ local tsort = table.sort
 local date = os.date
 local request = require 'Spore.Protocols'.request
 
-local _ENV = nil
-local m = {}
+local type DigestAlgo = require'openssl.digest'.Algo
+local type HmacAlgo = require'openssl.hmac'.Algo
+local type Middleware = require'Spore.Middleware'
 
-m.early_validate = false
+local record MiddlewareAuthAWS is Middleware
+    call: function(args: MiddlewareAuthAWS, req: Middleware.Request): Middleware.CallRet
 
-local function base16 (s)
-    return (gsub(s, '.', function (c) return format('%02x', byte(c)) end))
+    aws_access_key: string
+    aws_secret_key: string
 end
 
-local function digest (algo, s)
+MiddlewareAuthAWS.early_validate = false
+
+local function base16 (s: string): string
+    return (gsub(s, '.', function (c: string): string return format('%02x', byte(c)) end))
+end
+
+local function digest (algo: DigestAlgo, s: string): string
     return openssl_digest(algo):final(s)
 end
 
-local function hmac (algo, s, key)
+local function hmac (algo: HmacAlgo, s: string, key: string): string
     return openssl_hmac(key, algo):final(s)
 end
 
-function m.call (args, req)
+function MiddlewareAuthAWS.call (args: MiddlewareAuthAWS, req: Middleware.Request): Middleware.CallRet
     local env = req.env
     local query = env.QUERY_STRING or ''
     local spore = env.spore
     local bucket = tostring(spore.params.bucket or '')
 
-    local function get_canonical_headers ()
+    local function get_canonical_headers (): string
         local headers_amz = {}
         for k in pairs(req.headers) do
             if match(k, '^x%-amz%-') then
@@ -64,7 +72,7 @@ function m.call (args, req)
         end
     end -- get_canonical_headers
 
-    local function get_string_to_sign ()
+    local function get_string_to_sign (): string
         if bucket ~= '' then
             bucket = '/' .. bucket
         end
@@ -102,7 +110,7 @@ function m.call (args, req)
         end
 
         local payload = spore.payload
-        if payload then
+        if payload and payload is string then
             req.headers['content-length'] = tostring(#payload)
             req.headers['content-type'] = req.headers['content-type'] or 'application/x-www-form-urlencoded'
             if spore.headers and spore.headers['Content-MD5'] == 'AWS' then
@@ -118,7 +126,7 @@ function m.call (args, req)
     end
 end
 
-return m
+return MiddlewareAuthAWS
 
 --
 -- Copyright (c) 2011-2025 Francois Perrad
