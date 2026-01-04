@@ -17,7 +17,7 @@ local content = slurp(arg[1])
 print(encode(convert(decode(content))))
 
 --
--- Copyright (c) 2011-2025 Francois Perrad
+-- Copyright (c) 2011-2026 Francois Perrad
 --
 -- This program is licensed under the terms of the MIT/X11 license,
 -- like Lua itself.

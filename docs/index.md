@@ -57,7 +57,7 @@ make test
 
 ## Copyright and License
 
-Copyright &copy; 2010-2025 Fran&ccedil;ois Perrad
+Copyright &copy; 2010-2026 Fran&ccedil;ois Perrad
 
 This library is licensed under the terms of the MIT/X11 license,
 like Lua itself.
