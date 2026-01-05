@@ -178,7 +178,7 @@ local function get_rfc6901 (doc, ptr)
             return nil, 'invalid escape'
         end
         for tok in gmatch(ptr, '/([^/]*)') do
-            tok = gsub(tok, '~1', '/')
+            local tok = gsub(tok, '~1', '/')  -- luacheck: ignore 413
             tok = gsub(tok, '~0', '~')
             if (tok == '0' or match(tok, '^[1-9][0-9]*$')) and not doc[tok] then
                 tok = 1 + tonumber(tok)

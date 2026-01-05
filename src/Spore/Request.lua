@@ -183,7 +183,7 @@ function mt:finalize ()
     end
     local form = {}
     for k, v in pairs(spore.params) do
-        k = tostring(k)
+        local k = tostring(k)  -- luacheck: ignore 413
         v = tostring(v)
         local patt = ':' .. k
         local patt6570 = '{' .. k .. '}'        -- see RFC 6570

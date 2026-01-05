@@ -211,6 +211,7 @@ local function populate (obj, spec, opts)
     assert(spec.methods, "no method in spec")
     local methname_modifier = m.methname_modifier
     for k, v in pairs(spec.methods) do
+        local k = k  -- luacheck: ignore 413
         if type(methname_modifier) == 'function' then
             k = methname_modifier(k)
         end
