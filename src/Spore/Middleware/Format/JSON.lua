@@ -6,12 +6,18 @@ local decode = require'dkjson'.decode
 local encode = require'dkjson'.encode
 local type = type
 local find = string.find
+local match = string.match
 local raises = require'Spore'.raises
 
 local _ENV = nil
 local m = {}
 
 m['content-type'] = 'application/json'
+
+local has_json_mime_type = function(header)
+    local mime_type = match(header, '[^;]+')
+    return match(mime_type, "^%s*application/[%w.]-%+json%s*$")
+end
 
 function m.call (_args, req)
     local spore = req.env.spore
@@ -25,7 +31,7 @@ function m.call (_args, req)
     return  function (res)
                 local header = res.headers and res.headers['content-type']
                 local body = res.body
-                if header and find(header, m['content-type'], 1, true) and type(body) == 'string' then
+                if header and has_json_mime_type(header) and type(body) == 'string' then
                     local r, _, msg = decode(body)
                     if r then
                         res.body = r
