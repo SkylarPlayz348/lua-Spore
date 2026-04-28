@@ -298,7 +298,7 @@ end
 m.new_from_spec = new_from_spec
 
 m._NAME = ...
-m._VERSION = '0.4.2'
+m._VERSION = '0.4.3'
 m._DESCRIPTION = "lua-Spore : a generic ReST client"
 m._COPYRIGHT = "Copyright (c) 2010-2026 Francois Perrad"
 return m
