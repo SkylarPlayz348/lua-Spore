@@ -5,20 +5,18 @@
 
 ## Overview
 
-lua-Spore is an implementation of
-[SPORE](https://github.com/SPORE/specifications)
-(Specification to a POrtable Rest Environment) which is a
-[RESTful API Description Language](https://en.wikipedia.org/wiki/Overview_of_RESTful_API_Description_Languages)
-with a generic client implementation based on pluggable [middlewares](middleware.md).
+lua-Spore is a generic ReST client library based on pluggable [middlewares](middleware.md),
+which supports various [RESTful API Description Languages](https://en.wikipedia.org/wiki/Overview_of_RESTful_API_Description_Languages):
 
-## References
-
-Some specifications of service are available at
-[https://github.com/SPORE/api-description](http://github.com/SPORE/api-description).
+- [SPORE](https://github.com/SPORE/specifications) (Specification to a POrtable Rest Environment)
+- [Google Discovery Document](http://code.google.com/apis/discovery/)
+- [RAML](https://raml.org/)
+- [Swagger / OpenAPI](https://www.openapis.org/)
+- [WADL](https://www.w3.org/Submission/wadl/)
 
 ## Status
 
-lua-Spore is in beta stage.
+lua-Spore is now in maintenance stage.
 
 It's developed for Lua 5.1, 5.2, 5.3, 5.4 & 5.5.
 

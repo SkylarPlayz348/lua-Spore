@@ -6,7 +6,7 @@ Introduction
 ------------
 
 lua-Spore is a generic ReST client library based on pluggable middlewares,
-which supports various [RESTful API Description Language](https://en.wikipedia.org/wiki/Overview_of_RESTful_API_Description_Languages):
+which supports various [RESTful API Description Languages](https://en.wikipedia.org/wiki/Overview_of_RESTful_API_Description_Languages):
 - [SPORE](https://github.com/SPORE/specifications) (Specification to a POrtable Rest Environment)
 - [Google Discovery Document](http://code.google.com/apis/discovery/)
 - [RAML](https://raml.org/)
